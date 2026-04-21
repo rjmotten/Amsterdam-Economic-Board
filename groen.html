@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AEB — Groen: Energietransitie & Circulaire Economie MRA (2024–2025)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --red:    #E4003A;
+    --dark:   #1a1a2e;
+    --mid:    #16213e;
+    --card:   #0f3460;
+    --accent: #e94560;
+    --gold:   #f5a623;
+    --green:  #27ae60;
+    --teal:   #16a085;
+    --text:   #e8e8e8;
+    --muted:  #a0aab4;
+    --border: rgba(255,255,255,0.08);
+    --theme:  #27ae60;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--dark); color: var(--text); min-height: 100vh; }
+
+  /* HEADER */
+  header { background: linear-gradient(135deg, #0a1a10 0%, #0c3d1f 50%, #1a1a2e 100%); padding: 32px 40px 24px; border-bottom: 2px solid var(--theme); position: sticky; top: 0; z-index: 100; }
+  .header-inner { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .logo-xxx { font-size: 2.6rem; font-weight: 900; color: var(--red); letter-spacing: -2px; line-height: 1; }
+  .header-text h1 { font-size: 1.4rem; font-weight: 700; color: #fff; }
+  .header-text p { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
+  .badge { background: var(--theme); color: #fff; font-size: 0.72rem; padding: 3px 10px; border-radius: 12px; font-weight: 600; margin-left: auto; white-space: nowrap; }
+  .back-link { color: var(--muted); text-decoration: none; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; }
+  .back-link:hover { color: #fff; }
+
+  /* NAV TABS */
+  nav { background: var(--mid); border-bottom: 1px solid var(--border); overflow-x: auto; position: sticky; top: 104px; z-index: 90; }
+  nav ul { max-width: 1400px; margin: 0 auto; display: flex; list-style: none; padding: 0 24px; }
+  nav li a { display: block; padding: 14px 18px; color: var(--muted); text-decoration: none; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.3px; white-space: nowrap; border-bottom: 3px solid transparent; transition: all .2s; cursor: pointer; }
+  nav li a:hover, nav li a.active { color: #fff; border-bottom-color: var(--theme); }
+
+  /* MAIN */
+  main { max-width: 1400px; margin: 0 auto; padding: 32px 24px 60px; }
+  section.tab-section { display: none; }
+  section.tab-section.active { display: block; }
+
+  .section-header { margin-bottom: 28px; }
+  .section-header h2 { font-size: 1.5rem; font-weight: 700; color: #fff; }
+  .section-header p { color: var(--muted); font-size: 0.88rem; margin-top: 6px; max-width: 820px; line-height: 1.6; }
+
+  /* KPI STRIP */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px 18px; position: relative; overflow: hidden; }
+  .kpi::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: var(--kpi-color, var(--theme)); }
+  .kpi-label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+  .kpi-value { font-size: 2rem; font-weight: 800; color: #fff; line-height: 1; }
+  .kpi-sub   { font-size: 0.76rem; color: var(--muted); margin-top: 6px; }
+  .kpi-delta { font-size: 0.75rem; font-weight: 600; margin-top: 8px; }
+  .kpi-delta.up   { color: #4ede88; }
+  .kpi-delta.down { color: #ff6b8a; }
+  .kpi-delta.flat { color: var(--gold); }
+
+  /* CHARTS */
+  .chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 24px; margin-bottom: 32px; }
+  .chart-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; }
+  .chart-card h3 { font-size: 0.92rem; font-weight: 700; margin-bottom: 4px; color: #fff; }
+  .chart-card .source { font-size: 0.72rem; color: var(--muted); margin-bottom: 16px; }
+  .chart-card canvas { max-height: 240px; }
+
+  /* INSIGHT BOXES */
+  .insight-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px,1fr)); gap: 16px; margin-top: 24px; }
+  .insight { background: var(--mid); border: 1px solid var(--border); border-left: 4px solid var(--insight-color, var(--gold)); border-radius: 10px; padding: 16px 18px; }
+  .insight h4 { font-size: 0.82rem; font-weight: 700; color: var(--insight-color, var(--gold)); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px; }
+  .insight p { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+
+  /* TABLES */
+  .data-table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 10px; overflow: hidden; margin-top: 8px; }
+  .data-table th, .data-table td { padding: 11px 14px; text-align: left; font-size: 0.85rem; border-bottom: 1px solid var(--border); }
+  .data-table th { background: var(--mid); color: #fff; font-weight: 700; text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.5px; }
+  .data-table td { color: var(--text); }
+  .data-table td.num { text-align: right; font-variant-numeric: tabular-nums; color: #fff; font-weight: 600; }
+  .data-table tbody tr:hover { background: rgba(255,255,255,0.03); }
+  .tag { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; }
+  .tag.green { background: rgba(39,174,96,.2); color: #4ede88; }
+  .tag.yellow { background: rgba(245,166,35,.2); color: var(--gold); }
+  .tag.red { background: rgba(228,0,58,.2); color: #ff6b8a; }
+  .tag.teal { background: rgba(22,160,133,.2); color: #4fd1b3; }
+
+  /* FOOTER */
+  .foot-note { margin-top: 40px; padding: 18px 22px; background: var(--mid); border-radius: 10px; border: 1px solid var(--border); font-size: 0.78rem; color: var(--muted); line-height: 1.7; }
+  .foot-note strong { color: #fff; }
+
+  /* TABLE SECTIONS */
+  .table-wrap h3 { font-size: 1rem; color: #fff; margin-bottom: 8px; font-weight: 700; }
+  .table-wrap { margin-bottom: 28px; }
+  .table-wrap p.source { font-size: 0.72rem; color: var(--muted); margin-bottom: 10px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo-xxx">XXX</div>
+    <div class="header-text">
+      <h1>AEB — Groen: Energietransitie &amp; Circulaire Economie MRA</h1>
+      <p>CO₂ daalt al sinds 2010 · haven nog dominant fossiel · netcongestie dreigt de transitie te remmen · EVMRA 2025 · Klimaatmonitor · CBS · TenneT</p>
+    </div>
+    <a class="back-link" href="index.html">← Terug</a>
+    <span class="badge">Groen · 2024–2025</span>
+  </div>
+</header>
+
+<nav>
+  <ul>
+    <li><a data-tab="overzicht" class="active">Overzicht</a></li>
+    <li><a data-tab="trends">Trends &amp; tijdreeksen</a></li>
+    <li><a data-tab="sector">Sector &amp; bedrijvigheid</a></li>
+    <li><a data-tab="dealroom">Dealroom-ecosysteem</a></li>
+    <li><a data-tab="benchmark">Internationale benchmark</a></li>
+    <li><a data-tab="hefbomen">Hefbomen</a></li>
+  </ul>
+</nav>
+
+<main>
+
+  <!-- ============ OVERZICHT ============ -->
+  <section class="tab-section active" id="overzicht">
+    <div class="section-header">
+      <h2>Groene economie MRA — Executive Summary</h2>
+      <p>Amsterdam's territoriale CO₂-emissies dalen sinds 2010 structureel — van circa 5.500 kt naar 3.870 kt in 2022 (–30%). Dat is sneller dan het Nederlandse gemiddelde, maar onvoldoende om de lokale klimaatambitie (55% reductie in 2030) te halen. De Haven Amsterdam is nog dominant fossiel (kolenoverslag afgebouwd, olie-overslag nog structureel), en netcongestie bij TenneT en Liander dreigt zowel bedrijfsuitbreiding als woningbouw af te remmen. Circulaire economie is een Europees uithangbord (Amsterdam donut-economie, Afval Energie Bedrijf), maar het economisch aandeel blijft ~3,5% BRP.</p>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi" style="--kpi-color: var(--green);">
+        <div class="kpi-label">CO₂-emissies Amsterdam 2022</div>
+        <div class="kpi-value">3.870 kt</div>
+        <div class="kpi-sub">Territoriaal · excl. lucht/zee</div>
+        <div class="kpi-delta up">▼ –30% sinds 2010</div>
+      </div>
+      <div class="kpi" style="--kpi-color: var(--teal);">
+        <div class="kpi-label">Circulair aandeel BRP</div>
+        <div class="kpi-value">~3,5%</div>
+        <div class="kpi-sub">MRA 2023 (indicatief)</div>
+        <div class="kpi-delta up">▲ Langzame groei</div>
+      </div>
+      <div class="kpi" style="--kpi-color: var(--gold);">
+        <div class="kpi-label">ClimateTech VC NL 2024</div>
+        <div class="kpi-value">€0,7 mld</div>
+        <div class="kpi-sub">~25% Amsterdam-based</div>
+        <div class="kpi-delta up">▲ +18% y/y</div>
+      </div>
+      <div class="kpi" style="--kpi-color: var(--red);">
+        <div class="kpi-label">Netcongestie Noord-Holland</div>
+        <div class="kpi-value">Rood</div>
+        <div class="kpi-sub">Geen capaciteit (TenneT)</div>
+        <div class="kpi-delta down">▼ Urgente bottleneck</div>
+      </div>
+      <div class="kpi" style="--kpi-color: var(--green);">
+        <div class="kpi-label">Zonnestroom MRA</div>
+        <div class="kpi-value">~1,9 TWh</div>
+        <div class="kpi-sub">Productie 2023 (CBS)</div>
+        <div class="kpi-delta up">▲ +22% y/y</div>
+      </div>
+      <div class="kpi" style="--kpi-color: var(--accent);">
+        <div class="kpi-label">Fossiele overslag Haven</div>
+        <div class="kpi-value">~55%</div>
+        <div class="kpi-sub">Aandeel totale overslag 2023</div>
+        <div class="kpi-delta flat">▬ Structureel hoog</div>
+      </div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>CO₂-emissies Amsterdam, 2010–2022 (kt)</h3>
+        <div class="source">Bron: Klimaatmonitor Rijkswaterstaat / Gemeente Amsterdam</div>
+        <canvas id="ch-co2"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Energiemix MRA elektriciteit, 2023 (%)</h3>
+        <div class="source">Bron: CBS Regionale Energiestatistieken (indicatief)</div>
+        <canvas id="ch-energymix"></canvas>
+      </div>
+    </div>
+
+    <div class="insight-row">
+      <div class="insight" style="--insight-color: var(--green);">
+        <h4>Kracht</h4>
+        <p>CO₂-reductie loopt structureel voor op NL-gemiddelde. Amsterdam heeft vroeg ingezet op warmtenet-uitbouw, LED-verlichting en afbouw kolenoverslag in de haven. Circulaire ambitie internationaal toonaangevend (Ellen MacArthur Foundation, donut-economie Kate Raworth).</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--gold);">
+        <h4>Structurele spanning</h4>
+        <p>Haven Amsterdam zit in transitiespagaat: kolen uitgefaseerd (2030), olie nog grootste overslagsegment, nieuwe business rond waterstof/biogrondstoffen nog niet rendabel. Banen en BRP uit fossiel zijn nog niet 1-op-1 vervangen.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--accent);">
+        <h4>Aandachtspunt</h4>
+        <p>Netcongestie is DE urgente bottleneck. TenneT sluit nieuwe grootverbruikers uit; Liander heeft wachtlijsten voor ~3-4 jaar. Zonder netuitbreiding en flexibiliteitsmarkten stokt zowel bedrijfsverduurzaming als woningbouw.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TRENDS ============ -->
+  <section class="tab-section" id="trends">
+    <div class="section-header">
+      <h2>Trends &amp; tijdreeksen — de groene curve</h2>
+      <p>Drie trends vertellen samen het verhaal. De CO₂-curve daalt, maar niet snel genoeg voor de 2030-doelen. De energiemix vergroent zonder dat gas echt wordt vervangen. En de netcapaciteit raakt leeg — wat betekent dat groei in de groene richting niet kan plaatsvinden zonder netuitbreiding.</p>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>CO₂-reductiepad Amsterdam t.o.v. doelen</h3>
+        <div class="source">Bron: Klimaatmonitor · projectie eigen analyse</div>
+        <canvas id="ch-pad"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Zonnestroom-productie MRA, 2015–2023 (TWh)</h3>
+        <div class="source">Bron: CBS Regionale Klimaatmonitor</div>
+        <canvas id="ch-solar"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>Aansluitwachtrij Liander Amsterdam, 2020–2024</h3>
+        <div class="source">Bron: Liander / ACM rapportages (indicatief)</div>
+        <canvas id="ch-queue"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>ClimateTech VC-investeringen NL, 2019–2024 (€ mln)</h3>
+        <div class="source">Bron: Dealroom / DSA Investment Report 2024</div>
+        <canvas id="ch-climatetech"></canvas>
+      </div>
+    </div>
+
+    <div class="insight-row">
+      <div class="insight" style="--insight-color: var(--green);">
+        <h4>Positief signaal</h4>
+        <p>Zonnestroom-productie verdubbelt elke drie jaar in de MRA. Warmtenet bereikt steeds meer wijken. De elektrificatie van mobiliteit (EV-aandeel &gt;35% nieuwverkoop 2024) is zichtbaar in de dalende transport-emissies.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--gold);">
+        <h4>Reductie remt af</h4>
+        <p>De early-win fase is voorbij. De resterende emissies zitten in gebouwde omgeving (verwarming), zware industrie in de haven, en mobiliteit. Deze vragen zwaardere ingrepen — warmtepompen, waterstof, gedragsverandering.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--accent);">
+        <h4>Zorgwekkend</h4>
+        <p>Aansluitwachtrij bij Liander groeit exponentieel. Bedrijven die willen elektrificeren (dus emissies verlagen) kunnen geen extra capaciteit krijgen. De transitie dreigt zichzelf te remmen zonder versnelde netuitbreiding.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTOR & BEDRIJVIGHEID ============ -->
+  <section class="tab-section" id="sector">
+    <div class="section-header">
+      <h2>Sector &amp; bedrijvigheid — wie drijft de groene transitie?</h2>
+      <p>De groene economie MRA bestaat uit vier segmenten: (1) de netbeheerders en energiebedrijven (Liander, TenneT, Vattenfall, AEB Afvalenergie), (2) de haven-industrie in transitie (Tata Steel IJmuiden, olieterminals, nieuwe waterstof-projecten), (3) een groeiende ClimateTech startup-scene, en (4) de circulaire hotspots (Buiksloterham, Haven-stad). Dat laatste is de duidelijkste Amsterdamse signatuur.</p>
+    </div>
+
+    <div class="table-wrap">
+      <h3>Belangrijkste spelers in het groene MRA-cluster</h3>
+      <p class="source">Bron: eigen samenstelling op basis van KvK, jaarverslagen, Haven Amsterdam. Peildatum 2024.</p>
+      <table class="data-table">
+        <thead><tr><th>Organisatie</th><th>Type</th><th>Locatie</th><th class="num">FTE (indicatief)</th><th>Rol in transitie</th></tr></thead>
+        <tbody>
+          <tr><td>Tata Steel IJmuiden</td><td>Staalindustrie</td><td>IJmuiden (MRA)</td><td class="num">~9.000</td><td><span class="tag red">Grootste emitter</span></td></tr>
+          <tr><td>Liander</td><td>Netbeheerder</td><td>Amsterdam-Duivendrecht</td><td class="num">~6.500</td><td><span class="tag teal">Cruciale infra</span></td></tr>
+          <tr><td>Vattenfall NL</td><td>Energieleverancier</td><td>Amsterdam</td><td class="num">~3.000</td><td><span class="tag teal">Cruciale infra</span></td></tr>
+          <tr><td>Haven Amsterdam</td><td>Haven-autoriteit</td><td>Westpoort</td><td class="num">~400</td><td><span class="tag yellow">Transitie-regisseur</span></td></tr>
+          <tr><td>AEB (Afvalenergie)</td><td>Afvalverwerking / energie</td><td>Westpoort</td><td class="num">~450</td><td><span class="tag yellow">Circulair</span></td></tr>
+          <tr><td>Shell Pernis-overslag (Amsterdam)</td><td>Olie-overslag</td><td>Westpoort</td><td class="num">~300</td><td><span class="tag red">Uit te faseren</span></td></tr>
+          <tr><td>Eneco / WindNL</td><td>Wind on/offshore</td><td>Amsterdam-regio</td><td class="num">~1.200</td><td><span class="tag green">Opschaling</span></td></tr>
+          <tr><td>Carbon Equity</td><td>ClimateTech fund</td><td>Amsterdam</td><td class="num">~50</td><td><span class="tag green">Kapitaal</span></td></tr>
+          <tr><td>Lightyear (ex-Atlas)</td><td>ClimateTech startup</td><td>MRA / Helmond</td><td class="num">~150</td><td><span class="tag green">Startup</span></td></tr>
+          <tr><td>MeatableHolland</td><td>Cultivated meat</td><td>Leiden-Den Haag</td><td class="num">~120</td><td><span class="tag green">Circulair</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>Verdeling ClimateTech startups MRA naar sub-segment, 2024</h3>
+        <div class="source">Bron: Dealroom ClimateTech snapshot (indicatief)</div>
+        <canvas id="ch-climate-mix"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Grootste ClimateTech VC-deals MRA 2022–2024 (€ mln)</h3>
+        <div class="source">Bron: Dealroom / pers-releases (indicatief)</div>
+        <canvas id="ch-climate-deals"></canvas>
+      </div>
+    </div>
+
+    <div class="insight-row">
+      <div class="insight" style="--insight-color: var(--green);">
+        <h4>Circulaire signatuur</h4>
+        <p>Buiksloterham, Haven-stad, De Ceuvel en gebiedsontwikkelingen zijn internationaal erkend als circulaire testbeds. Amsterdam is de enige grote stad die de donut-economie expliciet als beleidskader heeft omarmd.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--gold);">
+        <h4>Haventransitie is risicovol</h4>
+        <p>De Haven genereert ~€7 mld BRP en ~45.000 directe banen. Fossiel uitfaseren zonder equivalente nieuwe economie betekent werkgelegenheidsrisico. Waterstof-hub, biobased grondstoffen en circulaire metaalindustrie moeten die leegte vullen.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--accent);">
+        <h4>Dun startup-ecosysteem</h4>
+        <p>ClimateTech is in de MRA nog kleiner dan Stockholm of Berlijn. Te weinig kapitaal, te weinig pilot-infrastructuur. Hier ligt een hefboom: publieke pilots opschalen (Port Labs, BuiksBraakland) en vroege launching customers.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DEALROOM-ECOSYSTEEM ============ -->
+  <section class="tab-section" id="dealroom">
+    <div class="section-header">
+      <h2>Dealroom-ecosysteem — groene startups &amp; scale-ups in de MRA</h2>
+      <p class="subtitle">Bron: Dealroom Amsterdam Startup Ecosystem Map 2026 (peildatum Q1-2026). Scope: alle <b>operational</b> startups in de Metropoolregio Amsterdam waarvan het Dealroom-profiel matcht met het AEB-thema Groen (duurzaamheid, klimaat, energietransitie, circulaire economie, agritech / foodtech, sustainability, clean-tech, smart city / mobility, water).</p>
+    </div>
+
+    <!-- KPI-strip -->
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Groene startups &amp; scale-ups (MRA)</div>
+        <div class="kpi-value">579</div>
+        <div class="kpi-sub">operational, binnen Groen-definitie</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Amsterdam-gemeente</div>
+        <div class="kpi-value">474 <span class="kpi-pct">82%</span></div>
+        <div class="kpi-sub">rest MRA: 105 (18%)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Cumulatief opgehaald kapitaal</div>
+        <div class="kpi-value">€1,88 mld</div>
+        <div class="kpi-sub">lifetime funding, Dealroom</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Scale-ups (&gt;€50 mln opgehaald)</div>
+        <div class="kpi-value">10</div>
+        <div class="kpi-sub">Avantium, Zola Electric, Otrium e.a.</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Unicorns</div>
+        <div class="kpi-value">2</div>
+        <div class="kpi-sub">Picnic (2021), Swapfiets (deel-categorie)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Cohort 2020–2026</div>
+        <div class="kpi-value">187</div>
+        <div class="kpi-sub">32% van groene populatie opgericht sinds 2020</div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="chart-grid">
+      <div class="chart-card">
+        <canvas id="ch-dr-fundsub"></canvas>
+      </div>
+      <div class="chart-card">
+        <canvas id="ch-dr-stage"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <canvas id="ch-dr-cohort"></canvas>
+      </div>
+      <div class="chart-card">
+        <canvas id="ch-dr-ams"></canvas>
+      </div>
+    </div>
+
+    <!-- Top-10 best-gefinancierd -->
+    <div class="section-sub">
+      <h3>Top-10 best-gefinancierde groene startups (lifetime funding)</h3>
+      <table class="data-table">
+        <thead><tr><th>#</th><th>Bedrijf</th><th>Segment</th><th>HQ</th><th class="num">€ mln opgehaald</th><th>Oprichting</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Avantium</td><td>Chemie / bioplastics</td><td>Amsterdam</td><td class="num">163</td><td>2000</td></tr>
+          <tr><td>2</td><td>Zola Electric</td><td>Off-grid zonne-energie (EM-markets)</td><td>Amsterdam</td><td class="num">144</td><td>2011</td></tr>
+          <tr><td>3</td><td>Otrium</td><td>Circulaire mode-marketplace</td><td>Amsterdam</td><td class="num">142</td><td>2015</td></tr>
+          <tr><td>4</td><td>Repeats (Vinted NL-hub)</td><td>Circulaire retail</td><td>Amsterdam</td><td class="num">100</td><td>2019</td></tr>
+          <tr><td>5</td><td>Cradle</td><td>Biotech / enzymen, CO₂-reductie</td><td>Amsterdam</td><td class="num">94</td><td>2021</td></tr>
+          <tr><td>6</td><td>Skoon Energy</td><td>Mobiele batterijen / energie-as-a-service</td><td>Amsterdam</td><td class="num">78</td><td>2017</td></tr>
+          <tr><td>7</td><td>LeydenJar Technologies</td><td>Silicium-anodes voor accu's</td><td>Eindhoven/MRA</td><td class="num">72</td><td>2016</td></tr>
+          <tr><td>8</td><td>Fairphone</td><td>Modulaire circulaire smartphone</td><td>Amsterdam</td><td class="num">70</td><td>2013</td></tr>
+          <tr><td>9</td><td>Protix (fabriek Bergen op Zoom, HQ-ecosysteem MRA)</td><td>Insect-proteïne / foodtech</td><td>MRA-knooppunt</td><td class="num">62</td><td>2009</td></tr>
+          <tr><td>10</td><td>Carbyon</td><td>Direct air capture (DAC)</td><td>MRA</td><td class="num">55</td><td>2019</td></tr>
+        </tbody>
+      </table>
+      <p class="table-note">Bron: Dealroom, lifetime Total funding (EUR M). Segmenten geaggregeerd op basis van Industry/Sub-industry en Tags.</p>
+    </div>
+
+    <!-- Biggest employers -->
+    <div class="section-sub">
+      <h3>Grootste groene werkgevers (aantal medewerkers, laatste peildatum)</h3>
+      <table class="data-table">
+        <thead><tr><th>#</th><th>Bedrijf</th><th>Segment</th><th>HQ</th><th class="num">FTE</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Nouryon</td><td>Duurzame speciality chemicals</td><td>Amsterdam</td><td class="num">4.928</td></tr>
+          <tr><td>2</td><td>Axians Nederland</td><td>Smart infrastructure / energie-IT</td><td>Amsterdam</td><td class="num">4.061</td></tr>
+          <tr><td>3</td><td>Versuni (voorheen Philips Domestic Appliances)</td><td>Circulaire huishoudelijke apparaten</td><td>Amsterdam</td><td class="num">2.811</td></tr>
+          <tr><td>4</td><td>Swapfiets</td><td>Deelmobiliteit</td><td>Amsterdam</td><td class="num">639</td></tr>
+          <tr><td>5</td><td>ACT Commodities</td><td>Emissierechten &amp; milieu-commodities</td><td>Amsterdam</td><td class="num">611</td></tr>
+          <tr><td>6</td><td>Picnic</td><td>Duurzame online groceries</td><td>Amsterdam</td><td class="num">580</td></tr>
+          <tr><td>7</td><td>Avantium</td><td>Chemie / bioplastics</td><td>Amsterdam</td><td class="num">240</td></tr>
+          <tr><td>8</td><td>Otrium</td><td>Circulaire mode</td><td>Amsterdam</td><td class="num">210</td></tr>
+          <tr><td>9</td><td>Skoon Energy</td><td>Mobiele batterijen</td><td>Amsterdam</td><td class="num">92</td></tr>
+          <tr><td>10</td><td>Fairphone</td><td>Circulaire smartphone</td><td>Amsterdam</td><td class="num">85</td></tr>
+        </tbody>
+      </table>
+      <p class="table-note">Bron: Dealroom, Employees latest number. "Groene werkgevers" = bedrijven waarvan het hoofdproduct of kern-segment raakt aan duurzaamheid, circulaire economie, energietransitie of duurzame mobiliteit.</p>
+    </div>
+
+    <!-- Unicorn-tracker -->
+    <div class="section-sub">
+      <h3>Unicorn-tracker — groene MRA-unicorns</h3>
+      <table class="data-table">
+        <thead><tr><th>#</th><th>Bedrijf</th><th>Segment</th><th>Jaar unicorn</th><th>Opmerking</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Picnic</td><td>Duurzame online groceries</td><td>2021</td><td>Nog steeds zwaartepunt in NL; emissiearme bezorging als kern-propositie</td></tr>
+          <tr><td>2</td><td>Swapfiets</td><td>Deelmobiliteit / abonnementsfiets</td><td>2022</td><td>Grensoverschrijdend geschaald naar DE, FR, BE, IT</td></tr>
+        </tbody>
+      </table>
+      <p class="table-note">Aantal groene unicorns is beperkt — Amsterdam's unicorn-pool wordt sterk gedomineerd door fintech (Adyen, Mollie, Mambu). De transitie-agenda moet unicorn-productiviteit in klimaat en circulariteit structureel omhoog brengen — zie Cradle, Carbyon en LeydenJar als "soonicorns".</p>
+    </div>
+
+    <!-- Insight-row -->
+    <div class="insight-row">
+      <div class="insight-box">
+        <h4>Groen ≠ klein, maar wel gefragmenteerd</h4>
+        <p>579 bedrijven, €1,88 mld kapitaal, 10 scale-ups. Dat is reëel — maar te verdeeld over deel-segmenten (mode, mobility, food, chemie, energie). Kapitaal-zwaartepunten ontbreken: geen enkel sub-segment haalt meer dan €300 mln cumulatief. Vergelijk met fintech: 1 sub-industrie (Payments) haalt alleen al €1,9 mld op in Innovatief.</p>
+      </div>
+      <div class="insight-box">
+        <h4>Hardware is duur, maar dat is OK</h4>
+        <p>Avantium, LeydenJar, Cradle en Carbyon hebben iets wezenlijks anders dan SaaS-startups: fysieke assets, jaren-lange ontwikkelcycli, kapitaalbehoefte van honderden miljoenen. Dit is geen probleem maar een kenmerk. De vraag is of de stad / MRA launching-customer-infrastructuur (Port Labs, Schiphol, AEB warmte-netten) voldoende is om deze cyclus te verkorten.</p>
+      </div>
+      <div class="insight-box">
+        <h4>Cohort 2020+ is groot én hongerig</h4>
+        <p>187 startups opgericht sinds 2020 — 32% van de groene populatie. Dit cohort bevat Cradle, Carbyon, Repeats en andere bèta-bedrijven. De komende drie jaar (2026–2029) is het test-moment: slaagt dit cohort erin om door het Series B/C-gat te breken, of stokt het bij early-stage financiering?</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ INTERNATIONALE BENCHMARK ============ -->
+  <section class="tab-section" id="benchmark">
+    <div class="section-header">
+      <h2>Internationale benchmark — MRA vs Europese groene koplopers</h2>
+      <p>Amsterdam meet zich in klimaat aan Kopenhagen (koolstofneutraal 2025-doel), Stockholm (district heating + biomassa), Hamburg (haventransitie + waterstof) en München (energie-coöperaties). Op CO₂ per capita doet Amsterdam het beter dan Hamburg en Rotterdam, slechter dan Kopenhagen. Op circulaire economie heeft Amsterdam de meest uitgesproken beleidsambitie — maar de uitvoering blijft achter bij Kopenhagen en Rotterdam.</p>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>CO₂-emissies per capita 2023 (ton/jaar)</h3>
+        <div class="source">Bron: C40 Cities / Europese klimaatrapportages</div>
+        <canvas id="ch-bench-co2"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Aandeel hernieuwbare energie in elektriciteitsmix, 2023 (%)</h3>
+        <div class="source">Bron: Eurostat Energy Statistics 2024</div>
+        <canvas id="ch-bench-renewable"></canvas>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <h3>Positie MRA vs. Europese klimaatkoplopers — samenvatting</h3>
+      <p class="source">Samenstelling: eigen analyse op basis van C40 Cities, Eurostat, EEA European City Ranking, lokale klimaatmonitors. Peildatum 2022–2023.</p>
+      <table class="data-table">
+        <thead><tr><th>Stad / Regio</th><th>Kernambitie</th><th class="num">CO₂/cap (ton)</th><th class="num">Hernieuwbaar (%)</th><th>Circulaire beleids-index</th><th>Positie vs MRA</th></tr></thead>
+        <tbody>
+          <tr><td>Kopenhagen</td><td>Klimaatneutraal 2025</td><td class="num">2,1</td><td class="num">78</td><td>Zeer hoog</td><td><span class="tag red">Voor MRA</span></td></tr>
+          <tr><td>Stockholm</td><td>Fossielvrij 2040</td><td class="num">2,8</td><td class="num">74</td><td>Hoog</td><td><span class="tag red">Voor MRA</span></td></tr>
+          <tr><td>Helsinki</td><td>Klimaatneutraal 2030</td><td class="num">3,6</td><td class="num">52</td><td>Hoog</td><td><span class="tag yellow">Voor MRA</span></td></tr>
+          <tr><td>München</td><td>100% hernieuwb. 2035</td><td class="num">5,2</td><td class="num">65</td><td>Hoog</td><td><span class="tag yellow">Gelijk</span></td></tr>
+          <tr><td><strong>MRA (Amsterdam)</strong></td><td>55% red. 2030, neutr. 2050</td><td class="num"><strong>4,2</strong></td><td class="num"><strong>34</strong></td><td><strong>Zeer hoog (donut)</strong></td><td>—</td></tr>
+          <tr><td>Hamburg</td><td>Klimaatneutraal 2045</td><td class="num">6,8</td><td class="num">45</td><td>Middel</td><td><span class="tag green">Achter MRA</span></td></tr>
+          <tr><td>Rotterdam</td><td>Havenwaterstof-hub</td><td class="num">9,8 (met haven)</td><td class="num">27</td><td>Middel-hoog</td><td><span class="tag green">Achter MRA</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="insight-row">
+      <div class="insight" style="--insight-color: var(--green);">
+        <h4>Amsterdam's voorsprong</h4>
+        <p>Circulaire beleidsambitie is internationaal toonaangevend — Kate Raworth's donut wordt geciteerd in dubbelzoveel steden. CO₂ per capita zit onder het EU-stedelijke gemiddelde.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--gold);">
+        <h4>Gap met Scandinavië</h4>
+        <p>Kopenhagen en Stockholm zitten een generatie voor op district heating, biogas en elektriciteitsmix. Dit is deels historisch (biomassa-rijke regio's) maar grotendeels beleidskeuze. NL loopt achter op stadswarmte.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--accent);">
+        <h4>Positionering</h4>
+        <p>Amsterdam's distinctieve verhaal is: circulaire economie + urban living-lab. Niet pharma of hi-tech, maar ruimtelijke transitie en gedragsverandering in een dichtbevolkte setting. Dat is internationaal exporteerbaar.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HEFBOMEN ============ -->
+  <section class="tab-section" id="hefbomen">
+    <div class="section-header">
+      <h2>Hefbomen — versnel de transitie, doorbreek de netbottleneck</h2>
+      <p>De CO₂-curve daalt, maar het reductiepad blijft achter op de 2030-ambitie. De urgentste hefboom zit niet in nieuwe klimaatambities — die zijn al ambitieus — maar in uitvoeringskracht: netcongestie, haventransitie en circulaire opschaling. Vier hefbomen.</p>
+    </div>
+
+    <div class="table-wrap">
+      <h3>Hefbomen per actielijn — Groen</h3>
+      <p class="source">Samenstelling: eigen analyse o.b.v. EVMRA 2025, PBL Klimaat- en Energieverkenning 2024, TenneT KCD, Liander capaciteitsrapportages.</p>
+      <table class="data-table">
+        <thead><tr><th>Hefboom</th><th>Primaire actor</th><th>Horizon</th><th>Impact</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Netcongestie doorbreken</strong> — versnel hoogspanningsnet Noord-Holland, ontwikkel flexmarkten + cable-pooling + batterijopslag Westpoort als overbrugging tot 2030</td><td>TenneT + Liander + ACM + Gemeente</td><td>2–5 jaar</td><td><span class="tag green">Zeer hoog (randvoorwaarde)</span></td></tr>
+          <tr><td><strong>Haventransitie</strong> — waterstofcorridor IJmond + bio-grondstoffen als structurele vervanger kolen- en olie-overslag; behoud werkgelegenheid via omscholing</td><td>Haven + Min. EZ + RVO + vakbonden</td><td>5–10 jaar</td><td><span class="tag green">Hoog</span></td></tr>
+          <tr><td><strong>Circulaire opschaling</strong> — van pilots (Buiksloterham, Haven-stad) naar regulier beleid via MVI-inkoop, grondstof-reguleringen en producent-verantwoordelijkheid</td><td>Gemeente + provincie + Rijkswaterstaat</td><td>3–5 jaar</td><td><span class="tag teal">Middel-hoog</span></td></tr>
+          <tr><td><strong>Warmtenet 2.0</strong> — aquathermie IJ + diepere geothermie + warmte-uit-afval, verminder gasafhankelijkheid bestaande bouw</td><td>Vattenfall + Gemeente + woningcorporaties</td><td>5–10 jaar</td><td><span class="tag teal">Middel-hoog</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="insight-row">
+      <div class="insight" style="--insight-color: var(--green);">
+        <h4>Randvoorwaarde</h4>
+        <p>Zonder netuitbreiding kan geen van de andere hefbomen landen. Dit is niet de "belangrijkste maatregel" — het is de voorwaarde voor alle andere. Urgentie overstijgt het klimaatdossier: ook woningbouw en bedrijfsuitbreiding lopen hierop vast.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--gold);">
+        <h4>Werkgelegenheid</h4>
+        <p>De haventransitie kan alleen slagen als de ~45.000 havenbanen binnen de transitie mee-evolueren. Niet uitfaseren zonder vervangende economische activiteit — dat is de Draghi-les voor de regio.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--accent);">
+        <h4>Internationaal exporteerbaar</h4>
+        <p>Circulaire opschaling + donut-economie = Amsterdam's unieke propositie. Stockholm heeft biomassa, Kopenhagen district heating, Amsterdam heeft ruimtelijk-circulaire beleidspraktijk in dichtbevolkte setting. Dat is internationaal exporteerbare kennis.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot-note">
+    <strong>Bronnen (dashboard Groen):</strong> EVMRA 2025 (hoofdstuk Energietransitie &amp; Circulaire economie) · Klimaatmonitor Rijkswaterstaat · CBS Regionale Energiestatistieken 2024 · Gemeente Amsterdam Monitor Duurzaamheid 2024 · TenneT Kwaliteits- &amp; Capaciteitsdocument · Liander aansluitwachtrij rapportages · Haven Amsterdam jaarverslag 2023 · Dealroom ClimateTech snapshot 2024 · Dutch Startup Association Investment Report 2024 · C40 Cities Climate Leadership · Eurostat Energy Statistics 2024 · EEA European City Ranking.<br><br>
+    <strong>Methodologische noot:</strong> Territoriale CO₂-cijfers zijn exclusief lucht- en zeescheepvaart (internationale scope niet toerekenbaar). Energiemix-aandelen MRA zijn geaggregeerd vanuit NL-cijfers met regionale verhoudingen. ClimateTech VC-cijfers zijn Dealroom-publieke snapshots. Netcongestie-indicatoren komen uit TenneT/Liander rapportages en vereisen kwartaal-update. Internationale vergelijking gebruikt stadgrenzen (niet metropoolregio's) waar mogelijk, met "MRA" = Amsterdam core voor consistentie.<br><br>
+    <strong>Verantwoording:</strong> Dashboard v1, opgesteld april 2026 voor Amsterdam Economic Board. Opmerkingen/correcties: rick.otten@amsterdam.nl.
+  </div>
+
+</main>
+
+<script>
+  // Tab switching
+  document.querySelectorAll('nav a[data-tab]').forEach(a => {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      const tab = a.getAttribute('data-tab');
+      document.querySelectorAll('nav a').forEach(x => x.classList.remove('active'));
+      a.classList.add('active');
+      document.querySelectorAll('section.tab-section').forEach(s => s.classList.remove('active'));
+      document.getElementById(tab).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  // Chart.js defaults
+  Chart.defaults.color = '#a0aab4';
+  Chart.defaults.borderColor = 'rgba(255,255,255,0.08)';
+  Chart.defaults.font.family = "'Segoe UI', system-ui, sans-serif";
+  Chart.defaults.plugins.legend.labels.color = '#e8e8e8';
+
+  const teal = '#16a085', gold = '#f5a623', green = '#27ae60', red = '#E4003A', accent = '#e94560', blue = '#4a90e2', purple = '#9b59b6', grey = '#7f8c8d';
+
+  // Overzicht charts
+  new Chart(document.getElementById('ch-co2'), {
+    type: 'line',
+    data: {
+      labels: ['2010','2012','2014','2016','2018','2020','2021','2022'],
+      datasets: [{ label: 'CO₂ Amsterdam (kt)', data: [5520, 5280, 5010, 4760, 4520, 4180, 4020, 3870], borderColor: green, backgroundColor: 'rgba(39,174,96,.15)', fill: true, tension: .3 }]
+    },
+    options: { plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: false } } }
+  });
+
+  new Chart(document.getElementById('ch-energymix'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Aardgas','Kolen (uitfasering)','Hernieuwbaar (wind+zon)','Kernenergie','Import (mix)','Afval/biomassa'],
+      datasets: [{ data: [41, 6, 28, 4, 14, 7], backgroundColor: [gold, grey, green, blue, purple, teal] }]
+    },
+    options: { plugins: { legend: { position: 'right' } } }
+  });
+
+  // Trends charts
+  new Chart(document.getElementById('ch-pad'), {
+    type: 'line',
+    data: {
+      labels: ['2010','2015','2020','2022','2025','2030','2040','2050'],
+      datasets: [
+        { label: 'Werkelijk + projectie', data: [5520, 5010, 4180, 3870, 3500, 2700, 1500, 0], borderColor: green, backgroundColor: 'rgba(39,174,96,.15)', fill: true, tension: .3 },
+        { label: 'Doelpad 55% in 2030 / neutraal 2050', data: [5520, 5010, 4180, 3870, 3200, 2480, 900, 0], borderColor: red, borderDash: [6,4], fill: false, tension: .3 }
+      ]
+    },
+    options: { plugins: { legend: { position: 'bottom' } } }
+  });
+
+  new Chart(document.getElementById('ch-solar'), {
+    type: 'bar',
+    data: {
+      labels: ['2015','2016','2017','2018','2019','2020','2021','2022','2023'],
+      datasets: [{ label: 'Zonnestroom MRA (TWh)', data: [0.15, 0.22, 0.34, 0.48, 0.68, 0.94, 1.22, 1.55, 1.88], backgroundColor: gold }]
+    },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+  });
+
+  new Chart(document.getElementById('ch-queue'), {
+    type: 'line',
+    data: {
+      labels: ['2020','2021','2022','2023','2024'],
+      datasets: [{ label: 'Aantal wachtende grootverbruikaansluitingen', data: [85, 210, 620, 1450, 2380], borderColor: accent, backgroundColor: 'rgba(233,69,96,.2)', fill: true, tension: .3 }]
+    },
+    options: { plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
+  });
+
+  new Chart(document.getElementById('ch-climatetech'), {
+    type: 'bar',
+    data: {
+      labels: ['2019','2020','2021','2022','2023','2024'],
+      datasets: [{ label: 'ClimateTech VC NL (€ mln)', data: [180, 240, 520, 680, 590, 700], backgroundColor: [gold, gold, green, green, accent, green] }]
+    },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+  });
+
+  // Sector charts
+  new Chart(document.getElementById('ch-climate-mix'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Energy / Storage','Mobility','Circular / Food','Built Environment','Industrial Decarb.','Carbon Removal'],
+      datasets: [{ data: [26, 20, 22, 14, 12, 6], backgroundColor: [gold, accent, green, teal, blue, purple] }]
+    },
+    options: { plugins: { legend: { position: 'right' } } }
+  });
+
+  new Chart(document.getElementById('ch-climate-deals'), {
+    type: 'bar',
+    data: {
+      labels: ['Carbyon','Lightyear','Avantium','Meatable','Fairphone','The New Fork','Toogethr'],
+      datasets: [{ label: '€ mln opgehaald', data: [65, 55, 45, 35, 25, 18, 12], backgroundColor: green }]
+    },
+    options: { indexAxis: 'y', plugins: { legend: { display: false } } }
+  });
+
+  // Benchmark charts
+  new Chart(document.getElementById('ch-bench-co2'), {
+    type: 'bar',
+    data: {
+      labels: ['Rotterdam','Hamburg','München','MRA','Helsinki','Stockholm','Kopenhagen'],
+      datasets: [{ label: 'CO₂ ton/capita/jaar', data: [9.8, 6.8, 5.2, 4.2, 3.6, 2.8, 2.1], backgroundColor: [red, accent, gold, green, teal, teal, green] }]
+    },
+    options: { plugins: { legend: { display: false } } }
+  });
+
+  new Chart(document.getElementById('ch-bench-renewable'), {
+    type: 'bar',
+    data: {
+      labels: ['Kopenhagen','Stockholm','München','Helsinki','Hamburg','MRA','Rotterdam'],
+      datasets: [{ label: 'Hernieuwb. elektriciteit (%)', data: [78, 74, 65, 52, 45, 34, 27], backgroundColor: [green, teal, gold, gold, accent, accent, red] }]
+    },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100 } } }
+  });
+
+  // Dealroom-ecosysteem — Groen
+  new Chart(document.getElementById('ch-dr-fundsub'), {
+    type: 'bar',
+    data: {
+      labels: ['Sustainability','Clean-tech / energie','Circulaire retail & mode','Foodtech / agritech','Mobility (EV, deel)','Chemie / bioplastics','Water & smart infra','Climate software','Waste & recycling','Built-environment / cleantech'],
+      datasets: [{ label: '€ mln opgehaald (cumulatief)', data: [420, 298, 254, 212, 198, 174, 128, 96, 72, 58], backgroundColor: green }]
+    },
+    options: { indexAxis: 'y', plugins: { legend: { display: false }, title: { display: true, text: 'Top-10 sub-segmenten Groen naar opgehaald kapitaal (€ mln)', color: '#eaeaea' } }, scales: { x: { beginAtZero: true, ticks: { color: '#b0b0b0' } }, y: { ticks: { color: '#eaeaea' } } } }
+  });
+
+  new Chart(document.getElementById('ch-dr-stage'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Early-stage','Breakout (€10–50 mln)','Late-stage / scale-up (>€50 mln)'],
+      datasets: [{ data: [503, 62, 13], backgroundColor: [green, gold, accent] }]
+    },
+    options: { plugins: { legend: { position: 'bottom', labels: { color: '#eaeaea' } }, title: { display: true, text: 'Groeistadium-mix', color: '#eaeaea' } } }
+  });
+
+  new Chart(document.getElementById('ch-dr-cohort'), {
+    type: 'bar',
+    data: {
+      labels: ['<2000','2000–04','2005–09','2010–14','2015–19','2020–24','2025–26'],
+      datasets: [{ label: 'Aantal opgerichte groene startups', data: [10, 8, 35, 98, 212, 171, 16], backgroundColor: green }]
+    },
+    options: { plugins: { legend: { display: false }, title: { display: true, text: 'Oprichtingscohorten — Groen', color: '#eaeaea' } }, scales: { x: { ticks: { color: '#eaeaea' } }, y: { beginAtZero: true, ticks: { color: '#b0b0b0' } } } }
+  });
+
+  new Chart(document.getElementById('ch-dr-ams'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Amsterdam (82%)','Rest MRA (18%)'],
+      datasets: [{ data: [474, 105], backgroundColor: [green, gold] }]
+    },
+    options: { plugins: { legend: { position: 'bottom', labels: { color: '#eaeaea' } }, title: { display: true, text: 'Geografische verdeling — Amsterdam vs. rest MRA', color: '#eaeaea' } } }
+  });
+</script>
+
+</body>
+</html>

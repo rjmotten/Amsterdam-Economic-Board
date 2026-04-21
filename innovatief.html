@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AEB — Innovatief: Startup & Innovatie-ecosysteem MRA (2024–2025)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --red:    #E4003A;
+    --dark:   #1a1a2e;
+    --mid:    #16213e;
+    --card:   #0f3460;
+    --accent: #e94560;
+    --gold:   #f5a623;
+    --green:  #27ae60;
+    --teal:   #16a085;
+    --text:   #e8e8e8;
+    --muted:  #a0aab4;
+    --border: rgba(255,255,255,0.08);
+    --theme:  #e94560;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--dark); color: var(--text); min-height: 100vh; }
+
+  /* HEADER */
+  header { background: linear-gradient(135deg, #1a0a0a 0%, #3d0c1a 50%, #1a1a2e 100%); padding: 32px 40px 24px; border-bottom: 2px solid var(--theme); position: sticky; top: 0; z-index: 100; }
+  .header-inner { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .logo-xxx { font-size: 2.6rem; font-weight: 900; color: var(--red); letter-spacing: -2px; line-height: 1; }
+  .header-text h1 { font-size: 1.4rem; font-weight: 700; color: #fff; }
+  .header-text p { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
+  .badge { background: var(--theme); color: #fff; font-size: 0.72rem; padding: 3px 10px; border-radius: 12px; font-weight: 600; margin-left: auto; white-space: nowrap; }
+  .back-link { color: var(--muted); text-decoration: none; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; }
+  .back-link:hover { color: #fff; }
+
+  /* NAV TABS */
+  nav { background: var(--mid); border-bottom: 1px solid var(--border); overflow-x: auto; position: sticky; top: 104px; z-index: 90; }
+  nav ul { max-width: 1400px; margin: 0 auto; display: flex; list-style: none; padding: 0 24px; }
+  nav li a { display: block; padding: 14px 18px; color: var(--muted); text-decoration: none; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.3px; white-space: nowrap; border-bottom: 3px solid transparent; transition: all .2s; cursor: pointer; }
+  nav li a:hover, nav li a.active { color: #fff; border-bottom-color: var(--theme); }
+
+  /* MAIN */
+  main { max-width: 1400px; margin: 0 auto; padding: 32px 24px 60px; }
+  section.tab-section { display: none; }
+  section.tab-section.active { display: block; }
+
+  .section-header { margin-bottom: 28px; }
+  .section-header h2 { font-size: 1.5rem; font-weight: 700; color: #fff; }
+  .section-header p { color: var(--muted); font-size: 0.88rem; margin-top: 6px; max-width: 820px; line-height: 1.6; }
+
+  /* KPI STRIP */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px 18px; position: relative; overflow: hidden; }
+  .kpi::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: var(--kpi-color, var(--theme)); }
+  .kpi-label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+  .kpi-value { font-size: 2rem; font-weight: 800; color: #fff; line-height: 1; }
+  .kpi-sub   { font-size: 0.76rem; color: var(--muted); margin-top: 6px; }
+  .kpi-delta { font-size: 0.75rem; font-weight: 600; margin-top: 8px; }
+  .kpi-delta.up   { color: #4ede88; }
+  .kpi-delta.down { color: #ff6b8a; }
+  .kpi-delta.flat { color: var(--gold); }
+
+  /* CHARTS */
+  .chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 24px; margin-bottom: 32px; }
+  .chart-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; }
+  .chart-card h3 { font-size: 0.92rem; font-weight: 700; margin-bottom: 4px; color: #fff; }
+  .chart-card .source { font-size: 0.72rem; color: var(--muted); margin-bottom: 16px; }
+  .chart-card canvas { max-height: 240px; }
+
+  /* INSIGHT BOXES */
+  .insight-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px,1fr)); gap: 16px; margin-top: 24px; }
+  .insight { background: var(--mid); border: 1px solid var(--border); border-left: 4px solid var(--insight-color, var(--gold)); border-radius: 10px; padding: 16px 18px; }
+  .insight h4 { font-size: 0.82rem; font-weight: 700; color: var(--insight-color, var(--gold)); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px; }
+  .insight p { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+
+  /* TABLES */
+  .data-table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 10px; overflow: hidden; margin-top: 8px; }
+  .data-table th, .data-table td { padding: 11px 14px; text-align: left; font-size: 0.85rem; border-bottom: 1px solid var(--border); }
+  .data-table th { background: var(--mid); color: #fff; font-weight: 700; text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.5px; }
+  .data-table td { color: var(--text); }
+  .data-table td.num { text-align: right; font-variant-numeric: tabular-nums; color: #fff; font-weight: 600; }
+  .data-table tbody tr:hover { background: rgba(255,255,255,0.03); }
+  .tag { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; }
+  .tag.green { background: rgba(39,174,96,.2); color: #4ede88; }
+  .tag.yellow { background: rgba(245,166,35,.2); color: var(--gold); }
+  .tag.red { background: rgba(228,0,58,.2); color: #ff6b8a; }
+  .tag.teal { background: rgba(22,160,133,.2); color: #4fd1b3; }
+  .tag.accent { background: rgba(233,69,96,.2); color: #ff8aa5; }
+
+  /* FOOTER */
+  .foot-note { margin-top: 40px; padding: 18px 22px; background: var(--mid); border-radius: 10px; border: 1px solid var(--border); font-size: 0.78rem; color: var(--muted); line-height: 1.7; }
+  .foot-note strong { color: #fff; }
+
+  /* TABLE SECTIONS */
+  .table-wrap h3 { font-size: 1rem; color: #fff; margin-bottom: 8px; font-weight: 700; }
+  .table-wrap { margin-bottom: 28px; }
+  .table-wrap p.source { font-size: 0.72rem; color: var(--muted); margin-bottom: 10px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo-xxx">XXX</div>
+    <div class="header-text">
+      <h1>AEB — Innovatief: Startup &amp; Innovatie-ecosysteem MRA</h1>
+      <p>Benelux-koploper in dynamiek, maar afgezakt van Innovation Leader naar Strong Innovator · EVMRA 2025 · RIS 2023 · Dealroom · DSA</p>
+    </div>
+    <a class="back-link" href="index.html">← Terug</a>
+    <span class="badge">Innovatief · 2024–2025</span>
+  </div>
+</header>
+
+<nav>
+  <ul>
+    <li><a data-tab="overzicht" class="active">Overzicht</a></li>
+    <li><a data-tab="trends">Trends &amp; tijdreeksen</a></li>
+    <li><a data-tab="sector">Sector &amp; bedrijvigheid</a></li>
+    <li><a data-tab="dealroom">Dealroom-ecosysteem</a></li>
+    <li><a data-tab="benchmark">Internationale benchmark</a></li>
+    <li><a data-tab="hefbomen">Hefbomen</a></li>
+  </ul>
+</nav>
+
+<main>
+
+  <!-- ============ OVERZICHT ============ -->
+  <section class="tab-section active" id="overzicht">
+    <div class="section-header">
+      <h2>Innovatief ecosysteem MRA — Executive Summary</h2>
+      <p>Amsterdam is in absolute dynamiek de koploper van de Benelux: circa 40% van alle Nederlandse startup-investeringen landt in de hoofdstadregio, in 2024 kwamen er twee nieuwe unicorns bij (Mews en DataSnipper) en het aantal scale-ups groeit door. Tegelijk is de MRA in de EU Regional Innovation Scoreboard 2023 teruggezakt van "Innovation Leader" naar "Strong Innovator" — een structurele waarschuwing die aansluit bij de Draghi-diagnose van de Europese innovatiekloof. R&amp;D-uitgaven als % BRP blijven hangen rond de 2,1%, onder de Lissabon-norm van 3%.</p>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi" style="--kpi-color: var(--accent);">
+        <div class="kpi-label">Startup investments NL 2024</div>
+        <div class="kpi-value">€2,3 mld</div>
+        <div class="kpi-sub">~40% in MRA (indicatief)</div>
+        <div class="kpi-delta down">▼ –18% vs 2021-piek</div>
+      </div>
+      <div class="kpi" style="--kpi-color: var(--gold);">
+        <div class="kpi-label">Scale-ups NL 2024</div>
+        <div class="kpi-value">268</div>
+        <div class="kpi-sub">Dutch Startup Association</div>
+        <div class="kpi-delta up">▲ +11 vs 2023</div>
+      </div>
+      <div class="kpi" style="--kpi-color: var(--red);">
+        <div class="kpi-label">RIS-classificatie MRA</div>
+        <div class="kpi-value">Strong</div>
+        <div class="kpi-sub">Was Innovation Leader</div>
+        <div class="kpi-delta down">▼ Afgezakt 2023</div>
+      </div>
+      <div class="kpi" style="--kpi-color: var(--green);">
+        <div class="kpi-label">Nieuwe unicorns 2024</div>
+        <div class="kpi-value">2</div>
+        <div class="kpi-sub">Mews · DataSnipper</div>
+        <div class="kpi-delta up">▲ Bevestiging groei</div>
+      </div>
+      <div class="kpi" style="--kpi-color: var(--teal);">
+        <div class="kpi-label">R&amp;D-uitgaven % BRP</div>
+        <div class="kpi-value">~2,1%</div>
+        <div class="kpi-sub">MRA/NL · Lissabon = 3%</div>
+        <div class="kpi-delta flat">▬ Stagnant sinds 2019</div>
+      </div>
+      <div class="kpi" style="--kpi-color: var(--accent);">
+        <div class="kpi-label">Bedrijvigheid MRA</div>
+        <div class="kpi-value">~250k</div>
+        <div class="kpi-sub">Actieve vestigingen 2024</div>
+        <div class="kpi-delta up">▲ +3,5% y/y</div>
+      </div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>Startup-investeringen Nederland, 2018–2024 (€ mln)</h3>
+        <div class="source">Bron: Dutch Startup Association Investment Report 2024 / Dealroom</div>
+        <canvas id="ch-invest"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Groei aantal scale-ups Nederland, 2018–2024</h3>
+        <div class="source">Bron: Dutch Startup Association (indicatief)</div>
+        <canvas id="ch-scaleups"></canvas>
+      </div>
+    </div>
+
+    <div class="insight-row">
+      <div class="insight" style="--insight-color: var(--green);">
+        <h4>Kracht</h4>
+        <p>Amsterdam is Benelux-koploper in investeringsvolume en ecosysteem-dichtheid. Twee nieuwe unicorns in 2024 (Mews, DataSnipper) laten zien dat doorgroei mogelijk is. Sterke clusters in fintech, AI en creatieve industrie.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--gold);">
+        <h4>Structurele spanning</h4>
+        <p>Terugval van Innovation Leader naar Strong Innovator op RIS 2023. R&amp;D-uitgaven stagneren rond 2,1% BRP. De Draghi-diagnose — dat Europa achterloopt op de VS en China in doorschaling — manifesteert zich ook in de MRA.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--accent);">
+        <h4>Aandachtspunt</h4>
+        <p>Late-stage kapitaal blijft de bottleneck. Scale-ups verhuizen of listen in de VS of VK. Zonder deeper-pockets institutionele investeerders verliest de MRA haar grootste bedrijven op het moment dat ze maatschappelijk/economisch het meest leveren.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TRENDS ============ -->
+  <section class="tab-section" id="trends">
+    <div class="section-header">
+      <h2>Trends &amp; tijdreeksen — innovatiedynamiek in perspectief</h2>
+      <p>De investeringscurve is het krachtigste signaal: 2021 was het hypejaar, 2022–2023 de correctie, 2024 het nieuwe normaal op ~60% van de piek. Tegelijk groeit het aantal scale-ups gestaag — kwaliteit boven kwantiteit. R&amp;D-intensiteit en patentintensiteit laten echter zien dat Nederland structureel achterloopt op de EU-top.</p>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>R&amp;D-uitgaven % BRP — NL vs EU-top, 2015–2024</h3>
+        <div class="source">Bron: Eurostat (GERD) · CBS (indicatief)</div>
+        <canvas id="ch-rd"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Patentaanvragen EPO, Nederland, 2015–2024 (index 2015=100)</h3>
+        <div class="source">Bron: EPO Patent Index 2024</div>
+        <canvas id="ch-patents-inno"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>Sectorverdeling investeringen MRA 2024 (%)</h3>
+        <div class="source">Bron: Dealroom Amsterdam ecosystem (indicatief)</div>
+        <canvas id="ch-sectors"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Gemiddelde deal-size seed vs. late-stage (€ mln)</h3>
+        <div class="source">Bron: Dealroom / DSA Investment Report 2024</div>
+        <canvas id="ch-dealsize-inno"></canvas>
+      </div>
+    </div>
+
+    <div class="insight-row">
+      <div class="insight" style="--insight-color: var(--green);">
+        <h4>Positief signaal</h4>
+        <p>Scale-up-pijplijn verbreedt zich: AI-spelers zoals DataSnipper, Mews en Bird Control bereiken schaal. Creatieve industrie en fintech blijven vlaggenschepen. Dit zijn de corporates van morgen.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--gold);">
+        <h4>Zorgwekkend</h4>
+        <p>R&amp;D-gap met Scandinavië en Duitsland blijft. Nederland investeert 2,1% BRP in R&amp;D; Zweden (3,4%) en Duitsland (3,1%) zitten fors hoger. Zonder forse publieke inhaalslag is de Lissabon-norm onhaalbaar.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--accent);">
+        <h4>Waarschuwing</h4>
+        <p>Deal-size late-stage groeit niet mee met Europese peers. Series-B en later vinden MRA-bedrijven vooral in Londen, Parijs of de VS — niet meer in Amsterdam zelf. Dit vergroot exit-afhankelijkheid.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTOR & BEDRIJVIGHEID ============ -->
+  <section class="tab-section" id="sector">
+    <div class="section-header">
+      <h2>Sector &amp; bedrijvigheid — wie maakt innovatie?</h2>
+      <p>Het MRA-innovatie-ecosysteem rust op vier pijlers: de kennisinstellingen (UvA, VU, HvA, Amsterdam Science Park), de grote tech-corporates (Booking, Adyen, ASML HQ-satelliet), een groeiende scale-up-laag, en de inkomende tech-vestigingen vanuit Brexit-effect (Londen-refugees) en Silicon Valley. Hieronder de grootste VC-deals en top corporate R&amp;D-spenders in de MRA.</p>
+    </div>
+
+    <div class="table-wrap">
+      <h3>Top werkgevers &amp; R&amp;D-spenders in het MRA-innovatie-ecosysteem</h3>
+      <p class="source">Bron: eigen samenstelling op basis van KvK, jaarverslagen, Dealroom. Peildatum 2024.</p>
+      <table class="data-table">
+        <thead><tr><th>Organisatie</th><th>Type</th><th>Locatie</th><th class="num">FTE (indicatief)</th><th>Rol in cluster</th></tr></thead>
+        <tbody>
+          <tr><td>Booking.com</td><td>Tech-corporate</td><td>Oosterdokseiland</td><td class="num">~9.500</td><td><span class="tag accent">Anker</span></td></tr>
+          <tr><td>Adyen</td><td>Fintech (listed)</td><td>Rokin</td><td class="num">~4.200</td><td><span class="tag accent">Anker</span></td></tr>
+          <tr><td>ING Labs / ING NL</td><td>Banking / innovation lab</td><td>Zuidas</td><td class="num">~12.000 (NL)</td><td><span class="tag teal">Corporate R&amp;D</span></td></tr>
+          <tr><td>TomTom</td><td>Geo-tech</td><td>Oosterdokseiland</td><td class="num">~1.700</td><td><span class="tag teal">Corporate R&amp;D</span></td></tr>
+          <tr><td>Mews</td><td>SaaS unicorn (2024)</td><td>Amsterdam Noord</td><td class="num">~900</td><td><span class="tag green">Scale-up</span></td></tr>
+          <tr><td>DataSnipper</td><td>AI-audit unicorn (2024)</td><td>Amsterdam Centrum</td><td class="num">~350</td><td><span class="tag green">Scale-up</span></td></tr>
+          <tr><td>Bitvavo</td><td>Crypto exchange</td><td>Amsterdam</td><td class="num">~250</td><td><span class="tag green">Scale-up</span></td></tr>
+          <tr><td>Messagebird / Bird</td><td>CPaaS</td><td>Amsterdam Centrum</td><td class="num">~600</td><td><span class="tag green">Scale-up</span></td></tr>
+          <tr><td>Amsterdam Science Park</td><td>R&amp;D-cluster (UvA/CWI/Nikhef)</td><td>Watergraafsmeer</td><td class="num">~10.000 (cluster)</td><td><span class="tag yellow">Kennis</span></td></tr>
+          <tr><td>StartupAmsterdam / TechLeap</td><td>Ecosysteem-org.</td><td>Amsterdam</td><td class="num">—</td><td><span class="tag yellow">Netwerk</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>Top-10 grootste VC-deals MRA 2022–2024 (€ mln)</h3>
+        <div class="source">Bron: Dealroom / pers-releases (indicatief)</div>
+        <canvas id="ch-topdeals-inno"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Verdeling startups MRA naar fase, 2024</h3>
+        <div class="source">Bron: Dealroom Amsterdam ecosystem snapshot</div>
+        <canvas id="ch-stages"></canvas>
+      </div>
+    </div>
+
+    <div class="insight-row">
+      <div class="insight" style="--insight-color: var(--green);">
+        <h4>Corporate anchor</h4>
+        <p>Booking en Adyen zijn de gravity wells die talent blijven aantrekken — honderden ex-Booking/Adyen medewerkers zijn founders geworden van nieuwe startups. Deze "alumni-effecten" zijn de motor van het ecosysteem.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--gold);">
+        <h4>Concentratie-risico</h4>
+        <p>~50% van de grootste VC-deals zit bij 5 bedrijven. Als er één wegvalt (acquisitie door US-partij, verhuizing listing), daalt de zichtbare dynamiek hard. Brede basis van mid-stage scale-ups is nog dun.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--accent);">
+        <h4>Strategische hefboom</h4>
+        <p>Amsterdam Science Park is onderbenut als commerciële valorisatiemotor. UvA/CWI/Nikhef hebben sterke onderzoekskern maar zwakke TTO-capaciteit vergeleken met Leuven of Delft. Hier ligt een concrete publieke interventie.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DEALROOM-ECOSYSTEEM ============ -->
+  <section class="tab-section" id="dealroom">
+    <div class="section-header">
+      <h2>Dealroom-ecosysteem — Tech &amp; AI in de MRA</h2>
+      <p>De AEB-definitie van "Innovatief" is focus op Tech &amp; AI. Uit de Dealroom Amsterdam Startup Ecosystem Map 2026 blijven na filter (HQ in MRA, operational, primair Tech/AI, exclusief LSH en climate-tech) 2.490 bedrijven over. Dit is het volume-hart van het Amsterdamse ecosysteem — 46% van alle MRA-startups in de dataset. Hier zitten ook de grootste vissen: €6,79 mld opgehaald kapitaal, 22 scale-ups boven €50M funding, en 13 van de 16 MRA-unicorns (81%).</p>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi" style="--kpi-color: var(--accent);">
+        <div class="kpi-label">Tech &amp; AI-bedrijven MRA</div>
+        <div class="kpi-value">2.490</div>
+        <div class="kpi-sub">Operational, Dealroom-coverage</div>
+      </div>
+      <div class="kpi" style="--kpi-color: var(--green);">
+        <div class="kpi-label">Amsterdam</div>
+        <div class="kpi-value">2.047</div>
+        <div class="kpi-sub">82% van MRA-volume</div>
+      </div>
+      <div class="kpi" style="--kpi-color: var(--gold);">
+        <div class="kpi-label">Rest MRA</div>
+        <div class="kpi-value">443</div>
+        <div class="kpi-sub">18% — Hoofddorp, Hilversum, Amstelveen</div>
+      </div>
+      <div class="kpi" style="--kpi-color: var(--teal);">
+        <div class="kpi-label">Totaal opgehaald kapitaal</div>
+        <div class="kpi-value">€6,79 mld</div>
+        <div class="kpi-sub">437 bedrijven met funding-data</div>
+      </div>
+      <div class="kpi" style="--kpi-color: var(--red);">
+        <div class="kpi-label">Scale-ups &gt;€50M</div>
+        <div class="kpi-value">22</div>
+        <div class="kpi-sub">Waarvan 10 &gt; €100M</div>
+      </div>
+      <div class="kpi" style="--kpi-color: var(--accent);">
+        <div class="kpi-label">Unicorns</div>
+        <div class="kpi-value">13</div>
+        <div class="kpi-sub">Adyen, Mollie, Mews, Framer, DataSnipper e.a.</div>
+      </div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>Funding per sub-industrie (top-10, € mln)</h3>
+        <div class="source">Bron: Dealroom Amsterdam Startup Ecosystem Map 2026 · eigen bewerking (MRA, operational, Tech &amp; AI)</div>
+        <canvas id="ch-dr-fundsub"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Groeistadium-verdeling Tech &amp; AI MRA</h3>
+        <div class="source">Bron: Dealroom 2026 · growth stage-veld</div>
+        <canvas id="ch-dr-stage"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>Oprichtingsjaar-cohorten (launch year, aantallen)</h3>
+        <div class="source">Bron: Dealroom 2026 · launch year. 2020-24 is het grootste cohort: €1,3k+ nieuwe Tech-bedrijven.</div>
+        <canvas id="ch-dr-cohort"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Amsterdam vs. rest MRA — volume-verdeling</h3>
+        <div class="source">Bron: Dealroom 2026 · HQ city-veld</div>
+        <canvas id="ch-dr-ams"></canvas>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <h3>Top-10 best-gefinancierde Tech &amp; AI-bedrijven MRA</h3>
+      <p class="source">Bron: Dealroom Amsterdam Startup Ecosystem Map 2026. Total funding (EUR M) cumulatief, alle ronden.</p>
+      <table class="data-table">
+        <thead><tr><th>Bedrijf</th><th>Sub-industrie</th><th>HQ</th><th class="num">Launch</th><th class="num">Funding (€M)</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Bird</strong></td><td>Telecom, enterprise software (CPaaS)</td><td>Amsterdam</td><td class="num">2011</td><td class="num">1.002</td></tr>
+          <tr><td><strong>Mollie</strong></td><td>Payments (unicorn 2020)</td><td>Amsterdam</td><td class="num">2004</td><td class="num">786</td></tr>
+          <tr><td><strong>Mews</strong></td><td>Hospitality SaaS + payments (unicorn 2024)</td><td>Amsterdam</td><td class="num">2012</td><td class="num">652</td></tr>
+          <tr><td><strong>Mambu</strong></td><td>Banking-as-a-service (unicorn 2021)</td><td>Amsterdam</td><td class="num">2011</td><td class="num">388</td></tr>
+          <tr><td><strong>Adyen</strong></td><td>Payments (unicorn 2014, €55 mld beurs)</td><td>Amsterdam</td><td class="num">2006</td><td class="num">293</td></tr>
+          <tr><td>BitFury</td><td>Crypto / semiconductors</td><td>Amsterdam</td><td class="num">2011</td><td class="num">255</td></tr>
+          <tr><td>Finom</td><td>Fintech / SME-banking</td><td>Amsterdam</td><td class="num">2019</td><td class="num">182</td></tr>
+          <tr><td><strong>Framer</strong></td><td>Design / no-code web (unicorn 2025)</td><td>Amsterdam</td><td class="num">2013</td><td class="num">145</td></tr>
+          <tr><td>Backbase</td><td>Digital banking platform (unicorn 2022)</td><td>Amsterdam</td><td class="num">2003</td><td class="num">120</td></tr>
+          <tr><td>Hotmart</td><td>Education management (unicorn 2021)</td><td>Amsterdam</td><td class="num">2011</td><td class="num">118</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap">
+      <h3>Top-10 grootste werkgevers (Tech &amp; AI)</h3>
+      <p class="source">Bron: Dealroom 2026 · Employees latest number. Amsterdam is het Europese HQ-knooppunt voor beurs- en platform-bedrijven.</p>
+      <table class="data-table">
+        <thead><tr><th>Bedrijf</th><th>Industry</th><th>HQ</th><th class="num">Medewerkers</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Hotmart</strong></td><td>Education platform (unicorn)</td><td>Amsterdam</td><td class="num">12.479</td></tr>
+          <tr><td><strong>Prosus</strong></td><td>Internet holding (Tencent-stake)</td><td>Amsterdam</td><td class="num">11.320</td></tr>
+          <tr><td><strong>Adyen</strong></td><td>Payments (listed)</td><td>Amsterdam</td><td class="num">5.375</td></tr>
+          <tr><td>JetBrains</td><td>Developer tools (unicorn)</td><td>Amsterdam</td><td class="num">2.801</td></tr>
+          <tr><td>Vermeg Group</td><td>Financial software</td><td>Amsterdam</td><td class="num">2.197</td></tr>
+          <tr><td>Backbase</td><td>Digital banking</td><td>Amsterdam</td><td class="num">2.174</td></tr>
+          <tr><td>Mews</td><td>Hospitality SaaS</td><td>Amsterdam</td><td class="num">1.503</td></tr>
+          <tr><td>Euronext</td><td>Beurs-infrastructuur</td><td>Amsterdam</td><td class="num">1.458</td></tr>
+          <tr><td>Sony Nederland</td><td>Media / electronics</td><td>Hoofddorp</td><td class="num">1.365</td></tr>
+          <tr><td>Blender Institute</td><td>Open-source 3D software</td><td>Amsterdam</td><td class="num">1.128</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap">
+      <h3>Unicorn-tracker Tech &amp; AI MRA — de 13 die het bewezen</h3>
+      <p class="source">Bron: Dealroom 2026 · Year company became unicorn. Rood = payments/fintech-cluster (6 van 13, 46%) — de motor van het ecosysteem.</p>
+      <table class="data-table">
+        <thead><tr><th>Bedrijf</th><th>Domein</th><th class="num">Opgericht</th><th class="num">Unicorn-jaar</th><th class="num">Funding (€M)</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Adyen</strong></td><td>Payments</td><td class="num">2006</td><td class="num">2014</td><td class="num">293</td></tr>
+          <tr><td>Flow Traders</td><td>Market making</td><td class="num">2004</td><td class="num">2015</td><td class="num">—</td></tr>
+          <tr><td>BitFury</td><td>Crypto / chip</td><td class="num">2011</td><td class="num">2018</td><td class="num">255</td></tr>
+          <tr><td><strong>Mollie</strong></td><td>Payments</td><td class="num">2004</td><td class="num">2020</td><td class="num">786</td></tr>
+          <tr><td>JetBrains</td><td>Developer tools</td><td class="num">2000</td><td class="num">2020</td><td class="num">—</td></tr>
+          <tr><td><strong>Bird</strong></td><td>CPaaS / messaging</td><td class="num">2011</td><td class="num">2020</td><td class="num">1.002</td></tr>
+          <tr><td><strong>Mambu</strong></td><td>BaaS</td><td class="num">2011</td><td class="num">2021</td><td class="num">388</td></tr>
+          <tr><td>Hotmart</td><td>Education platform</td><td class="num">2011</td><td class="num">2021</td><td class="num">118</td></tr>
+          <tr><td>Backbase</td><td>Digital banking</td><td class="num">2003</td><td class="num">2022</td><td class="num">120</td></tr>
+          <tr><td><strong>DataSnipper</strong></td><td>Audit AI (Excel plug-in)</td><td class="num">2017</td><td class="num">2024</td><td class="num">91</td></tr>
+          <tr><td><strong>Mews</strong></td><td>Hospitality SaaS</td><td class="num">2012</td><td class="num">2024</td><td class="num">652</td></tr>
+          <tr><td><strong>Framer</strong></td><td>No-code design</td><td class="num">2013</td><td class="num">2025</td><td class="num">145</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="insight-row">
+      <div class="insight" style="--insight-color: var(--green);">
+        <h4>Fintech is de kroonjuweel</h4>
+        <p>Payments + Financial management + Banking domineren: €3,91 mld van de €6,79 mld totale Tech-funding (58%). Adyen, Mollie, Mambu, Backbase, bunq, Flow Traders — een dichtheid die Amsterdam een Europese fintech-hoofdstad maakt, vergelijkbaar met Londen (maar kleiner) en voor op Berlijn en Parijs.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--gold);">
+        <h4>Het cohort dat 2020+ werd opgericht is dun aan de top</h4>
+        <p>676 Tech-bedrijven opgericht 2020-2024, maar slechts 2 unicorns uit dat cohort (DataSnipper 2017, Framer 2013 — beide pre-2020). Structurele vraag: wordt post-COVID-cohort ook unicorn-waardig, of blokkeert late-stage kapitaal-krapte de doorgroei? Hier zit de meest concrete hefboom voor AEB's tech-propositie.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--accent);">
+        <h4>AI-doorbraak nog niet zichtbaar in de data</h4>
+        <p>Geen van de 13 unicorns is een "AI-first"-bedrijf. AEB zet in op "Tech &amp; AI" maar de opbouwende AI-laag (core AI tag: 385 bedrijven MRA) is nog pre-scale. Nu investeren in infrastructuur (compute, data, talent) = zaaien voor 2028-2032. Zonder dat blijft AEB's AI-claim aspirationeel.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ INTERNATIONALE BENCHMARK ============ -->
+  <section class="tab-section" id="benchmark">
+    <div class="section-header">
+      <h2>Internationale benchmark — MRA vs Europese innovatie-hubs</h2>
+      <p>Amsterdam meet zich in innovatie niet aan Basel (pharma) of Cambridge (biotech), maar aan de Europese tech-hubs: Berlijn, Stockholm, Dublin, Parijs en München. Op investeringsvolume per capita zit de MRA in de Europese top-5. Op R&amp;D-intensiteit en patent-output zakt ze richting de EU-middenmoot. De Draghi-diagnose — Europa gezamenlijk loopt achter op VS/China — raakt elke peer in deze tabel.</p>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>VC-investeringen per capita 2024 (€)</h3>
+        <div class="source">Bron: Dealroom European Tech Report 2024 (indicatief)</div>
+        <canvas id="ch-bench-vc"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>R&amp;D-uitgaven % regionaal BBP, 2023</h3>
+        <div class="source">Bron: Eurostat Regional Statistics 2024 · GERD</div>
+        <canvas id="ch-bench-rd-inno"></canvas>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <h3>Positie MRA vs. Europese tech-hubs — samenvatting</h3>
+      <p class="source">Samenstelling: eigen analyse op basis van Dealroom, Eurostat, Regional Innovation Scoreboard 2023, State of European Tech. Peildatum 2023–2024.</p>
+      <table class="data-table">
+        <thead><tr><th>Regio</th><th>Specialisatie</th><th class="num">VC 2024 (€ mld)</th><th class="num">R&amp;D % BBP</th><th>RIS-classificatie</th><th>Positie vs MRA</th></tr></thead>
+        <tbody>
+          <tr><td>Paris Île-de-France</td><td>AI, deeptech, fintech</td><td class="num">~8,0</td><td class="num">~3,1%</td><td>Innovation Leader</td><td><span class="tag red">Voor MRA</span></td></tr>
+          <tr><td>München (Oberbayern)</td><td>Industrie 4.0, deeptech, auto</td><td class="num">~3,5</td><td class="num">~3,9%</td><td>Innovation Leader+</td><td><span class="tag red">Voor MRA</span></td></tr>
+          <tr><td>Stockholm</td><td>Gaming, fintech, climate</td><td class="num">~3,2</td><td class="num">~3,4%</td><td>Innovation Leader</td><td><span class="tag red">Voor MRA</span></td></tr>
+          <tr><td>Berlin</td><td>SaaS, e-commerce, AI</td><td class="num">~4,0</td><td class="num">~2,8%</td><td>Strong Innovator+</td><td><span class="tag yellow">Voor MRA</span></td></tr>
+          <tr><td>Dublin</td><td>Fintech, enterprise SaaS</td><td class="num">~2,1</td><td class="num">~1,2%</td><td>Strong Innovator</td><td><span class="tag green">Gelijk</span></td></tr>
+          <tr><td><strong>MRA (Amsterdam)</strong></td><td>Fintech, AI, creative, SaaS</td><td class="num"><strong>~0,9</strong></td><td class="num"><strong>~2,1%</strong></td><td>Strong Innovator</td><td>—</td></tr>
+          <tr><td>Barcelona</td><td>Mobile, travel-tech, AI</td><td class="num">~1,3</td><td class="num">~1,6%</td><td>Moderate Innovator+</td><td><span class="tag green">Achter MRA</span></td></tr>
+          <tr><td>Kopenhagen</td><td>Climate, health, gaming</td><td class="num">~1,1</td><td class="num">~3,0%</td><td>Innovation Leader</td><td><span class="tag yellow">Voor MRA (kwaliteit)</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="insight-row">
+      <div class="insight" style="--insight-color: var(--green);">
+        <h4>MRA houdt peloton-positie vast</h4>
+        <p>In Europese mid-tier tech-hubs zit de MRA solide: meer dan Dublin of Kopenhagen in absolute volumes, competitief met Berlijn in ecosysteem-dichtheid. Per capita top-5.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--gold);">
+        <h4>Kwaliteitsgap</h4>
+        <p>Paris, München en Stockholm spelen een andere liga op R&amp;D-intensiteit en patent-output. MRA's ecosysteem is breed maar niet diep — weinig R&amp;D-labs van wereldklasse die fundamentele technologieën genereren.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--accent);">
+        <h4>Narratief</h4>
+        <p>Amsterdam's onderscheidende positie is "tech op schaal": fintech (Adyen), travel (Booking), AI-scale-ups en creatieve industrie. Dat is een positionering om vast te houden — niet proberen München te zijn.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HEFBOMEN ============ -->
+  <section class="tab-section" id="hefbomen">
+    <div class="section-header">
+      <h2>Hefbomen — van Strong Innovator terug naar Innovation Leader</h2>
+      <p>Terugkeer naar Innovation Leader op het Regional Innovation Scoreboard is geen vanzelfsprekendheid, wel haalbaar. De Europese koplopers (Stockholm, München, Parijs) hebben twee dingen waar Amsterdam achterblijft: structureel hogere R&amp;D-intensiteit én diepere late-stage kapitaalmarkten. Vier hefbomen om die gap te dichten.</p>
+    </div>
+
+    <div class="table-wrap">
+      <h3>Hefbomen per actielijn — Innovatief</h3>
+      <p class="source">Samenstelling: eigen analyse o.b.v. EVMRA 2025, Draghi-rapport (2024), Dutch Startup Association beleidsagenda.</p>
+      <table class="data-table">
+        <thead><tr><th>Hefboom</th><th>Primaire actor</th><th>Horizon</th><th>Impact</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Late-stage groei-kapitaal ontsluiten</strong> — NL-pensioenfondsen structureel als LP in Europese growth-funds (via Invest-NL, EIF); dicht Series-B gap zodat scale-ups niet naar Londen of de VS verhuizen</td><td>Pensioenfondsen + Min. EZ + Invest-NL</td><td>2–3 jaar</td><td><span class="tag green">Hoog</span></td></tr>
+          <tr><td><strong>Valorisatie Amsterdam Science Park</strong> — bundel TTO's van UvA/VU/HvA/CWI, met stevig mandaat + budget voor spin-outs naar Leuven-model</td><td>UvA + Gemeente + Min. OCW</td><td>2–4 jaar</td><td><span class="tag green">Hoog</span></td></tr>
+          <tr><td><strong>Alumni-ecosysteem activeren</strong> — Booking/Adyen/Mews alumni-founders als systematische mentor + co-investeerder voor nieuwe generatie MRA-startups</td><td>StartupAmsterdam + TechLeap + AEB</td><td>1–2 jaar</td><td><span class="tag teal">Middel-hoog</span></td></tr>
+          <tr><td><strong>Publieke R&amp;D-intensiteit omhoog</strong> — rijksonderzoekfinanciering naar 1,1% BBP (nu ~0,85%); noodzakelijk voor RIS-sprong naar Innovation Leader</td><td>Min. EZ + Min. OCW + kennisinstellingen</td><td>5+ jaar</td><td><span class="tag yellow">Middel (politiek zwaar)</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="insight-row">
+      <div class="insight" style="--insight-color: var(--green);">
+        <h4>Quick win</h4>
+        <p>Alumni-programma activeren is binnen 6 maanden te organiseren. Het netwerk bestaat; wat ontbreekt is de institutionele structuur om matching, mentoring en co-investment systematisch te maken.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--gold);">
+        <h4>Systeemverandering</h4>
+        <p>Pensioenfondsen-LP-constructie vraagt aanpassingen in FTK en taakafbakening. Zonder dit blijft Nederland een exporteur van scale-ups naar Londen en de VS — precies op het moment dat ze economische en maatschappelijke waarde leveren.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--accent);">
+        <h4>Wat NIET te doen</h4>
+        <p>Géén brede sectorale subsidies. Dat werkt niet terug naar Innovation Leader. Focus op de twee structurele constraints: R&amp;D-intensiteit én late-stage kapitaal. Alles daaronder is ruis.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot-note">
+    <strong>Bronnen (dashboard Innovatief):</strong> EVMRA 2025 (hoofdstuk Innovatie-ecosysteem) · O&amp;S Amsterdam — State of the City XIII 2024–2025 · Dutch Startup Association Investment Report 2024 · Dealroom Amsterdam ecosystem snapshot 2024 · Dealroom European Tech Report 2024 · EPO Patent Index 2024 · Eurostat Regional Statistics 2024 (GERD) · Regional Innovation Scoreboard 2023 (European Commission) · TechLeap / StartupAmsterdam.<br><br>
+    <strong>Methodologische noot:</strong> VC-cijfers zijn Dealroom-publieke snapshots en vereisen API-verificatie voor de definitieve versie. MRA-aandelen in NL-totaal (~40%) zijn eigen inschattingen op basis van postcodeverdeling. R&amp;D-cijfers per regio zijn NUTS-2 (MRA ≈ Noord-Holland voor statistisch doel) — dit onderschat het echte regiogetal licht door werk in Almere/Flevoland. RIS-classificatie peildatum 2023; 2025-editie verschijnt medio 2026.<br><br>
+    <strong>Verantwoording:</strong> Dashboard v1, opgesteld april 2026 voor Amsterdam Economic Board. Opmerkingen/correcties: rick.otten@amsterdam.nl.
+  </div>
+
+</main>
+
+<script>
+  // Tab switching
+  document.querySelectorAll('nav a[data-tab]').forEach(a => {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      const tab = a.getAttribute('data-tab');
+      document.querySelectorAll('nav a').forEach(x => x.classList.remove('active'));
+      a.classList.add('active');
+      document.querySelectorAll('section.tab-section').forEach(s => s.classList.remove('active'));
+      document.getElementById(tab).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  // Chart.js defaults
+  Chart.defaults.color = '#a0aab4';
+  Chart.defaults.borderColor = 'rgba(255,255,255,0.08)';
+  Chart.defaults.font.family = "'Segoe UI', system-ui, sans-serif";
+  Chart.defaults.plugins.legend.labels.color = '#e8e8e8';
+
+  const teal = '#16a085', gold = '#f5a623', green = '#27ae60', red = '#E4003A', accent = '#e94560', blue = '#4a90e2', purple = '#9b59b6';
+
+  // Overzicht charts
+  new Chart(document.getElementById('ch-invest'), {
+    type: 'bar',
+    data: {
+      labels: ['2018','2019','2020','2021','2022','2023','2024'],
+      datasets: [{ label: 'Startup investments NL (€ mln)', data: [1350, 1680, 1890, 3820, 3250, 1970, 2310], backgroundColor: ['#f5a623','#f5a623','#f5a623','#27ae60','#27ae60','#E4003A','#e94560'] }]
+    },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+  });
+
+  new Chart(document.getElementById('ch-scaleups'), {
+    type: 'line',
+    data: {
+      labels: ['2018','2019','2020','2021','2022','2023','2024'],
+      datasets: [{ label: 'Scale-ups NL (totaal)', data: [180, 198, 215, 238, 252, 257, 268], borderColor: accent, backgroundColor: 'rgba(233,69,96,.15)', fill: true, tension: .3 }]
+    },
+    options: { plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: false } } }
+  });
+
+  // Trends charts
+  new Chart(document.getElementById('ch-rd'), {
+    type: 'line',
+    data: {
+      labels: ['2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+      datasets: [
+        { label: 'Nederland (% BBP)', data: [2.00, 2.02, 2.10, 2.14, 2.18, 2.14, 2.13, 2.10, 2.11, 2.10], borderColor: accent, backgroundColor: 'rgba(233,69,96,.15)', fill: true, tension: .3 },
+        { label: 'Zweden (% BBP)', data: [3.25, 3.27, 3.36, 3.34, 3.39, 3.53, 3.42, 3.40, 3.40, 3.40], borderColor: teal, fill: false, tension: .3 },
+        { label: 'Duitsland (% BBP)', data: [2.90, 2.94, 3.05, 3.12, 3.17, 3.13, 3.14, 3.13, 3.10, 3.10], borderColor: gold, fill: false, tension: .3 },
+        { label: 'Lissabon-norm (3%)', data: [3,3,3,3,3,3,3,3,3,3], borderColor: red, borderDash: [4,4], fill: false, pointRadius: 0 }
+      ]
+    },
+    options: { plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: false, min: 1.5 } } }
+  });
+
+  new Chart(document.getElementById('ch-patents-inno'), {
+    type: 'bar',
+    data: {
+      labels: ['2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+      datasets: [{ label: 'EPO patentaanvragen NL (index)', data: [100, 102, 107, 110, 113, 108, 112, 114, 111, 109], backgroundColor: accent }]
+    },
+    options: { plugins: { legend: { display: false } } }
+  });
+
+  new Chart(document.getElementById('ch-sectors'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Fintech','AI / Enterprise SaaS','Creative / Media','HealthTech','ClimateTech','Mobility','Other'],
+      datasets: [{ data: [28, 22, 14, 11, 9, 6, 10], backgroundColor: [accent, gold, green, teal, blue, red, purple] }]
+    },
+    options: { plugins: { legend: { position: 'right' } } }
+  });
+
+  new Chart(document.getElementById('ch-dealsize-inno'), {
+    type: 'bar',
+    data: {
+      labels: ['2019','2020','2021','2022','2023','2024'],
+      datasets: [
+        { label: 'Seed (€ mln)', data: [1.2, 1.5, 2.4, 2.1, 1.8, 2.0], backgroundColor: green },
+        { label: 'Series A', data: [5.8, 7.4, 11.5, 10.2, 7.9, 8.5], backgroundColor: gold },
+        { label: 'Late-stage (B+)', data: [22, 28, 45, 38, 24, 28], backgroundColor: accent }
+      ]
+    },
+    options: { plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
+  });
+
+  // Sector charts
+  new Chart(document.getElementById('ch-topdeals-inno'), {
+    type: 'bar',
+    data: {
+      labels: ['Mews','DataSnipper','Bird','Picnic','Bitvavo','Mendix','Aidence','Framer','Channable','Catawiki'],
+      datasets: [{ label: '€ mln opgehaald', data: [185, 100, 90, 75, 65, 55, 50, 45, 42, 40], backgroundColor: accent }]
+    },
+    options: { indexAxis: 'y', plugins: { legend: { display: false } } }
+  });
+
+  new Chart(document.getElementById('ch-stages'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Pre-seed','Seed','Series A','Series B+','Late-stage / Unicorn'],
+      datasets: [{ data: [32, 34, 18, 12, 4], backgroundColor: [blue, green, gold, accent, red] }]
+    },
+    options: { plugins: { legend: { position: 'right' } } }
+  });
+
+  // Benchmark charts
+  new Chart(document.getElementById('ch-bench-vc'), {
+    type: 'bar',
+    data: {
+      labels: ['Stockholm','Paris','Dublin','München','Berlin','MRA','Kopenhagen','Barcelona'],
+      datasets: [{ label: 'VC / capita (€)', data: [1380, 980, 1220, 780, 890, 510, 820, 360], backgroundColor: [teal, gold, gold, gold, accent, accent, green, red] }]
+    },
+    options: { plugins: { legend: { display: false } } }
+  });
+
+  new Chart(document.getElementById('ch-bench-rd-inno'), {
+    type: 'bar',
+    data: {
+      labels: ['München','Stockholm','Paris','Kopenhagen','Berlin','MRA','Barcelona','Dublin'],
+      datasets: [{ label: 'R&D % BBP', data: [3.9, 3.4, 3.1, 3.0, 2.8, 2.1, 1.6, 1.2], backgroundColor: [red, teal, gold, green, gold, accent, green, red] }]
+    },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 4.5 } } }
+  });
+
+  // Dealroom-ecosysteem — Innovatief
+  new Chart(document.getElementById('ch-dr-fundsub'), {
+    type: 'bar',
+    data: {
+      labels: ['Payments','Financial management','Banking','Travel SaaS','Crypto / DeFi','Regtech & compliance','Mortgages','Wealth management','Regtech','Education management'],
+      datasets: [{ label: '€ mln opgehaald (cumulatief)', data: [1900, 1243, 768, 653, 412, 216, 184, 176, 136, 119], backgroundColor: accent }]
+    },
+    options: { indexAxis: 'y', plugins: { legend: { display: false }, title: { display: true, text: 'Top-10 sub-industrieën Tech & AI naar opgehaald kapitaal (€ mln)', color: '#eaeaea' } }, scales: { x: { beginAtZero: true, ticks: { color: '#b0b0b0' } }, y: { ticks: { color: '#eaeaea' } } } }
+  });
+
+  new Chart(document.getElementById('ch-dr-stage'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Early-stage','Breakout (€10–50 mln)','Late-stage / scale-up (>€50 mln)'],
+      datasets: [{ data: [2282, 172, 31], backgroundColor: [accent, gold, green] }]
+    },
+    options: { plugins: { legend: { position: 'bottom', labels: { color: '#eaeaea' } }, title: { display: true, text: 'Groeistadium-mix', color: '#eaeaea' } } }
+  });
+
+  new Chart(document.getElementById('ch-dr-cohort'), {
+    type: 'bar',
+    data: {
+      labels: ['<2000','2000–04','2005–09','2010–14','2015–19','2020–24','2025–26'],
+      datasets: [{ label: 'Aantal opgerichte Tech & AI-startups', data: [67, 76, 177, 422, 709, 676, 191], backgroundColor: accent }]
+    },
+    options: { plugins: { legend: { display: false }, title: { display: true, text: 'Oprichtingscohorten — Tech & AI', color: '#eaeaea' } }, scales: { x: { ticks: { color: '#eaeaea' } }, y: { beginAtZero: true, ticks: { color: '#b0b0b0' } } } }
+  });
+
+  new Chart(document.getElementById('ch-dr-ams'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Amsterdam (82%)','Rest MRA (18%)'],
+      datasets: [{ data: [2047, 443], backgroundColor: [accent, gold] }]
+    },
+    options: { plugins: { legend: { position: 'bottom', labels: { color: '#eaeaea' } }, title: { display: true, text: 'Geografische verdeling — Amsterdam vs. rest MRA', color: '#eaeaea' } } }
+  });
+</script>
+
+</body>
+</html>

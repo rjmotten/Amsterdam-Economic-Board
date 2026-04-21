@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AEB — Drie Thema's: Gezond, Innovatief, Groen (2024–2025)</title>
+<style>
+  :root {
+    --red:    #E4003A;
+    --dark:   #1a1a2e;
+    --mid:    #16213e;
+    --card:   #0f3460;
+    --accent: #e94560;
+    --gold:   #f5a623;
+    --green:  #27ae60;
+    --teal:   #16a085;
+    --text:   #e8e8e8;
+    --muted:  #a0aab4;
+    --border: rgba(255,255,255,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--dark);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(135deg, #1a0a0a 0%, #3d0c1a 50%, #1a1a2e 100%);
+    padding: 32px 40px 24px;
+    border-bottom: 2px solid var(--red);
+  }
+  .header-inner { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .logo-xxx { font-size: 2.6rem; font-weight: 900; color: var(--red); letter-spacing: -2px; line-height: 1; }
+  .header-text h1 { font-size: 1.4rem; font-weight: 700; color: #fff; }
+  .header-text p  { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
+  .badge { background: var(--red); color: #fff; font-size: 0.72rem; padding: 3px 10px; border-radius: 12px; font-weight: 600; margin-left: auto; white-space: nowrap; }
+
+  main { max-width: 1400px; margin: 0 auto; padding: 40px 24px 60px; }
+
+  .hero { margin-bottom: 40px; }
+  .hero h2 { font-size: 2rem; font-weight: 800; color: #fff; margin-bottom: 10px; }
+  .hero p { color: var(--muted); font-size: 0.95rem; line-height: 1.7; max-width: 880px; }
+  .hero .lead { color: #fff; font-size: 1.02rem; margin-bottom: 14px; font-weight: 500; }
+
+  .themes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    gap: 22px;
+    margin-bottom: 40px;
+  }
+  .theme-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 28px 24px;
+    position: relative;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    transition: all .25s ease;
+    display: flex;
+    flex-direction: column;
+    min-height: 380px;
+  }
+  .theme-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0;
+    height: 5px; background: var(--theme-color, var(--red));
+  }
+  .theme-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--theme-color, var(--red));
+    box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+  }
+  .theme-card .icon {
+    width: 54px; height: 54px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.7rem; font-weight: 900;
+    background: var(--theme-color, var(--red));
+    color: #fff;
+    margin-bottom: 18px;
+  }
+  .theme-card h3 {
+    font-size: 1.6rem; font-weight: 800; color: #fff;
+    margin-bottom: 8px; letter-spacing: -0.3px;
+  }
+  .theme-card .headline {
+    font-size: 0.92rem; color: var(--text);
+    line-height: 1.6; margin-bottom: 18px;
+  }
+  .theme-kpis {
+    display: flex; flex-wrap: wrap; gap: 10px 20px;
+    margin-bottom: 22px; margin-top: auto;
+  }
+  .theme-kpi { font-size: 0.78rem; }
+  .theme-kpi .v { color: #fff; font-weight: 700; font-size: 1.08rem; display: block; }
+  .theme-kpi .l { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; display: block; }
+  .theme-card .cta {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: var(--theme-color, var(--red));
+    font-weight: 700; font-size: 0.88rem;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .theme-card .cta::after { content: '→'; font-size: 1.2rem; transition: transform .2s; }
+  .theme-card:hover .cta::after { transform: translateX(4px); }
+
+  .context-section {
+    background: var(--mid);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 26px 30px;
+    margin-bottom: 28px;
+  }
+  .context-section h3 { font-size: 1.1rem; color: #fff; margin-bottom: 14px; font-weight: 700; }
+  .context-section p { color: var(--muted); font-size: 0.88rem; line-height: 1.7; }
+  .context-section p + p { margin-top: 12px; }
+
+  .foot-note {
+    margin-top: 40px; padding: 18px 22px;
+    background: var(--mid); border-radius: 10px;
+    border: 1px solid var(--border);
+    font-size: 0.78rem; color: var(--muted); line-height: 1.7;
+  }
+  .foot-note strong { color: #fff; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo-xxx">XXX</div>
+    <div class="header-text">
+      <h1>AEB — Drie Thema's: Gezond · Innovatief · Groen</h1>
+      <p>Dashboards voor de Amsterdam Economic Board · EVMRA 2025 · OIS · CBS · Dealroom · data.amsterdam.nl</p>
+    </div>
+    <span class="badge">Updated: 2024–2025</span>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <h2>Drie coalities, één regionale economie</h2>
+    <p class="lead">De Amsterdam Economic Board organiseert zijn agenda rond drie transities: een <strong>gezonde</strong>, <strong>innovatieve</strong> en <strong>groene</strong> regio. Dit dashboard brengt per thema de stand van zaken, de trends, de bedrijvigheid en de internationale concurrentiepositie in kaart.</p>
+    <p>De rode draad: de MRA groeit sneller dan Nederland (BRP +2,1% in 2023, werkgelegenheid +12% over vijf jaar), maar het fundament onder elk van de drie thema's kraakt — van arbeidsmarktkrapte in de Life Sciences, via een teruggevallen innovatie-classificatie ("Strong Innovator" i.p.v. "Innovation Leader"), tot een haven die nog dominant fossiel is.</p>
+  </div>
+
+  <div class="themes-grid">
+
+    <a class="theme-card" href="gezond.html" style="--theme-color: #16a085;">
+      <div class="icon">❤</div>
+      <h3>Gezond</h3>
+      <div class="headline">Amsterdam Life Sciences District, Amsterdam UMC en Sanquin vormen de kern van een publieke R&amp;D-kracht van Europees niveau — maar de private doorvertaling blijft achter.</div>
+      <div class="theme-kpis">
+        <div class="theme-kpi"><span class="v">~65k</span><span class="l">Banen Health &amp; LS MRA</span></div>
+        <div class="theme-kpi"><span class="v">€1,1 mld</span><span class="l">HealthTech VC NL 2024</span></div>
+        <div class="theme-kpi"><span class="v">Top-50</span><span class="l">Amsterdam UMC wereldwijd</span></div>
+      </div>
+      <span class="cta">Open dashboard Gezond</span>
+    </a>
+
+    <a class="theme-card" href="innovatief.html" style="--theme-color: #e94560;">
+      <div class="icon">◆</div>
+      <h3>Innovatief</h3>
+      <div class="headline">Amsterdam is Benelux' dynamischste startup-ecosysteem met 2 nieuwe unicorns in 2024 — maar de MRA zakte terug van Innovation Leader naar Strong Innovator op de EU Regional Innovation Scoreboard.</div>
+      <div class="theme-kpis">
+        <div class="theme-kpi"><span class="v">€2,3 mld</span><span class="l">Startup investments NL 2024</span></div>
+        <div class="theme-kpi"><span class="v">268</span><span class="l">Scale-ups NL 2024</span></div>
+        <div class="theme-kpi"><span class="v">~2,1%</span><span class="l">R&amp;D-uitgaven als % BRP</span></div>
+      </div>
+      <span class="cta">Open dashboard Innovatief</span>
+    </a>
+
+    <a class="theme-card" href="groen.html" style="--theme-color: #27ae60;">
+      <div class="icon">♻</div>
+      <h3>Groen</h3>
+      <div class="headline">Amsterdam's CO₂-emissies dalen al sinds 2010 en de circulaire ambitie is Europees toonaangevend — maar de haven is nog dominant fossiel en netcongestie dreigt de transitie te remmen.</div>
+      <div class="theme-kpis">
+        <div class="theme-kpi"><span class="v">3.870 kt</span><span class="l">CO₂ Amsterdam 2022</span></div>
+        <div class="theme-kpi"><span class="v">~3,5%</span><span class="l">Circulair aandeel BRP MRA</span></div>
+        <div class="theme-kpi"><span class="v">€0,7 mld</span><span class="l">ClimateTech VC NL 2024</span></div>
+      </div>
+      <span class="cta">Open dashboard Groen</span>
+    </a>
+
+  </div>
+
+  <div class="context-section">
+    <h3>Hoe lees je deze dashboards?</h3>
+    <p>Elk thema-dashboard heeft vier tabbladen. Het <strong>Overzicht</strong> opent met kern-KPI's en een executive summary, zodat je binnen 30 seconden het beeld hebt. <strong>Trends &amp; tijdreeksen</strong> laat zien waar de curve naartoe beweegt. <strong>Sector &amp; bedrijvigheid</strong> zoomt in op wie het werk doet — welke bedrijven, startups en scale-ups — met Dealroom-data waar beschikbaar. <strong>Internationale benchmark</strong> plaatst Amsterdam/MRA naast Europese peers (Berlijn, Kopenhagen, Stockholm, Dublin, Barcelona).</p>
+    <p>De Draghi-diagnose loopt als rode draad door alle drie de thema's: een innovatiekloof, een energieafhankelijkheid, en een fragmentatieprobleem. Wat op Europees niveau misgaat, slaat in de MRA als eerste neer — maar de lokale hefbomen zijn ook het grootst.</p>
+  </div>
+
+  <div class="foot-note">
+    <strong>Bronnen:</strong> Economische Verkenningen MRA 2025 (EVMRA, 222 p.) · O&amp;S Amsterdam — State of the City XIII (2024–2025) · Amsterdam Onderzoek (onderzoek.amsterdam.nl) · data.amsterdam.nl · CBS — Regionale Brede Welvaart Monitor · Dutch Startup Association — Investment report 2024 · Dealroom (Amsterdam ecosystem) · Eurostat Regional Statistics 2024 · Regional Innovation Scoreboard 2023 (EC).<br><br>
+    <strong>Noot:</strong> Deze dashboards zijn een eerste werkversie op basis van gepubliceerde data uit de EVMRA 2025 en publieke open-databronnen. Cijfers voor sector-specifieke VC-investeringen en internationale benchmarks zijn indicatief en dienen voor de definitieve versie via Dealroom-API en Eurostat Regio's geverifieerd te worden. Laatste update: april 2026.
+  </div>
+
+</main>
+
+</body>
+</html>

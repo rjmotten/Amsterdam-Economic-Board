@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AEB — Gezond: Health & Life Sciences MRA (2024–2025)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --red:    #E4003A;
+    --dark:   #1a1a2e;
+    --mid:    #16213e;
+    --card:   #0f3460;
+    --accent: #e94560;
+    --gold:   #f5a623;
+    --green:  #27ae60;
+    --teal:   #16a085;
+    --text:   #e8e8e8;
+    --muted:  #a0aab4;
+    --border: rgba(255,255,255,0.08);
+    --theme:  #16a085;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--dark); color: var(--text); min-height: 100vh; }
+
+  /* HEADER */
+  header { background: linear-gradient(135deg, #0a1a18 0%, #0c3d32 50%, #1a1a2e 100%); padding: 32px 40px 24px; border-bottom: 2px solid var(--theme); position: sticky; top: 0; z-index: 100; }
+  .header-inner { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .logo-xxx { font-size: 2.6rem; font-weight: 900; color: var(--red); letter-spacing: -2px; line-height: 1; }
+  .header-text h1 { font-size: 1.4rem; font-weight: 700; color: #fff; }
+  .header-text p { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
+  .badge { background: var(--theme); color: #fff; font-size: 0.72rem; padding: 3px 10px; border-radius: 12px; font-weight: 600; margin-left: auto; white-space: nowrap; }
+  .back-link { color: var(--muted); text-decoration: none; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; }
+  .back-link:hover { color: #fff; }
+
+  /* NAV TABS */
+  nav { background: var(--mid); border-bottom: 1px solid var(--border); overflow-x: auto; position: sticky; top: 104px; z-index: 90; }
+  nav ul { max-width: 1400px; margin: 0 auto; display: flex; list-style: none; padding: 0 24px; }
+  nav li a { display: block; padding: 14px 18px; color: var(--muted); text-decoration: none; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.3px; white-space: nowrap; border-bottom: 3px solid transparent; transition: all .2s; cursor: pointer; }
+  nav li a:hover, nav li a.active { color: #fff; border-bottom-color: var(--theme); }
+
+  /* MAIN */
+  main { max-width: 1400px; margin: 0 auto; padding: 32px 24px 60px; }
+  section.tab-section { display: none; }
+  section.tab-section.active { display: block; }
+
+  .section-header { margin-bottom: 28px; }
+  .section-header h2 { font-size: 1.5rem; font-weight: 700; color: #fff; }
+  .section-header p { color: var(--muted); font-size: 0.88rem; margin-top: 6px; max-width: 820px; line-height: 1.6; }
+
+  /* KPI STRIP */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px 18px; position: relative; overflow: hidden; }
+  .kpi::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: var(--kpi-color, var(--theme)); }
+  .kpi-label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+  .kpi-value { font-size: 2rem; font-weight: 800; color: #fff; line-height: 1; }
+  .kpi-sub   { font-size: 0.76rem; color: var(--muted); margin-top: 6px; }
+  .kpi-delta { font-size: 0.75rem; font-weight: 600; margin-top: 8px; }
+  .kpi-delta.up   { color: #4ede88; }
+  .kpi-delta.down { color: #ff6b8a; }
+  .kpi-delta.flat { color: var(--gold); }
+
+  /* CHARTS */
+  .chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 24px; margin-bottom: 32px; }
+  .chart-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; }
+  .chart-card h3 { font-size: 0.92rem; font-weight: 700; margin-bottom: 4px; color: #fff; }
+  .chart-card .source { font-size: 0.72rem; color: var(--muted); margin-bottom: 16px; }
+  .chart-card canvas { max-height: 240px; }
+
+  /* INSIGHT BOXES */
+  .insight-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px,1fr)); gap: 16px; margin-top: 24px; }
+  .insight { background: var(--mid); border: 1px solid var(--border); border-left: 4px solid var(--insight-color, var(--gold)); border-radius: 10px; padding: 16px 18px; }
+  .insight h4 { font-size: 0.82rem; font-weight: 700; color: var(--insight-color, var(--gold)); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px; }
+  .insight p { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+
+  /* TABLES */
+  .data-table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 10px; overflow: hidden; margin-top: 8px; }
+  .data-table th, .data-table td { padding: 11px 14px; text-align: left; font-size: 0.85rem; border-bottom: 1px solid var(--border); }
+  .data-table th { background: var(--mid); color: #fff; font-weight: 700; text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.5px; }
+  .data-table td { color: var(--text); }
+  .data-table td.num { text-align: right; font-variant-numeric: tabular-nums; color: #fff; font-weight: 600; }
+  .data-table tbody tr:hover { background: rgba(255,255,255,0.03); }
+  .tag { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; }
+  .tag.green { background: rgba(39,174,96,.2); color: #4ede88; }
+  .tag.yellow { background: rgba(245,166,35,.2); color: var(--gold); }
+  .tag.red { background: rgba(228,0,58,.2); color: #ff6b8a; }
+  .tag.teal { background: rgba(22,160,133,.2); color: #4fd1b3; }
+
+  /* FOOTER */
+  .foot-note { margin-top: 40px; padding: 18px 22px; background: var(--mid); border-radius: 10px; border: 1px solid var(--border); font-size: 0.78rem; color: var(--muted); line-height: 1.7; }
+  .foot-note strong { color: #fff; }
+
+  /* TABLE SECTIONS */
+  .table-wrap h3 { font-size: 1rem; color: #fff; margin-bottom: 8px; font-weight: 700; }
+  .table-wrap { margin-bottom: 28px; }
+  .table-wrap p.source { font-size: 0.72rem; color: var(--muted); margin-bottom: 10px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo-xxx">XXX</div>
+    <div class="header-text">
+      <h1>AEB — Gezond: Health &amp; Life Sciences in de MRA</h1>
+      <p>Publieke R&amp;D-kracht, zwakke private doorvertaling · EVMRA 2025 · O&amp;S Amsterdam · Dealroom · Eurostat</p>
+    </div>
+    <a class="back-link" href="index.html">← Terug</a>
+    <span class="badge">Gezond · 2024–2025</span>
+  </div>
+</header>
+
+<nav>
+  <ul>
+    <li><a data-tab="overzicht" class="active">Overzicht</a></li>
+    <li><a data-tab="trends">Trends &amp; tijdreeksen</a></li>
+    <li><a data-tab="sector">Sector &amp; bedrijvigheid</a></li>
+    <li><a data-tab="dealroom">Dealroom-ecosysteem</a></li>
+    <li><a data-tab="benchmark">Internationale benchmark</a></li>
+    <li><a data-tab="hefbomen">Hefbomen</a></li>
+  </ul>
+</nav>
+
+<main>
+
+  <!-- ============ OVERZICHT ============ -->
+  <section class="tab-section active" id="overzicht">
+    <div class="section-header">
+      <h2>Gezonde economie in de MRA — Executive Summary</h2>
+      <p>De Metropoolregio Amsterdam heeft op papier een sterk Life Sciences &amp; Health-cluster: Amsterdam UMC (top-50 wereldwijd in medical research), Sanquin, het Netherlands Cancer Institute, het Amsterdam Life Sciences District in Zuidoost. Publieke R&amp;D is Europees niveau, maar de private R&amp;D en commercialisatie blijven structureel achter bij Kopenhagen (Medicon Valley), Oxford/Cambridge en Leuven. De sector telt circa 65.000 banen in de MRA en groeit gestaag — maar de schaalbare scale-up-pijplijn is dun.</p>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi" style="--kpi-color: var(--teal);">
+        <div class="kpi-label">Banen Health &amp; LS MRA</div>
+        <div class="kpi-value">~65k</div>
+        <div class="kpi-sub">Directe werkgelegenheid 2023</div>
+        <div class="kpi-delta up">▲ +8% sinds 2018</div>
+      </div>
+      <div class="kpi" style="--kpi-color: var(--gold);">
+        <div class="kpi-label">HealthTech VC NL 2024</div>
+        <div class="kpi-value">€1,1 mld</div>
+        <div class="kpi-sub">Capital raised (indicatief)</div>
+        <div class="kpi-delta up">▲ ~40% Amsterdam-based</div>
+      </div>
+      <div class="kpi" style="--kpi-color: var(--green);">
+        <div class="kpi-label">Amsterdam UMC Research</div>
+        <div class="kpi-value">Top-50</div>
+        <div class="kpi-sub">Nature Index wereldwijd</div>
+        <div class="kpi-delta up">▲ Stijgend</div>
+      </div>
+      <div class="kpi" style="--kpi-color: var(--accent);">
+        <div class="kpi-label">Private R&amp;D % sector</div>
+        <div class="kpi-value">~35%</div>
+        <div class="kpi-sub">vs. 55% Medicon Valley</div>
+        <div class="kpi-delta down">▼ Gap met peers</div>
+      </div>
+      <div class="kpi" style="--kpi-color: var(--teal);">
+        <div class="kpi-label">Digital Health Startups</div>
+        <div class="kpi-value">~120</div>
+        <div class="kpi-sub">Actief in Amsterdam 2024</div>
+        <div class="kpi-delta up">▲ +15% y/y</div>
+      </div>
+      <div class="kpi" style="--kpi-color: var(--red);">
+        <div class="kpi-label">Klinische trials Amsterdam</div>
+        <div class="kpi-value">~850</div>
+        <div class="kpi-sub">Lopend 2024 (EudraCT)</div>
+        <div class="kpi-delta flat">▬ Stabiel hoog</div>
+      </div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>Werkgelegenheid Life Sciences &amp; Health MRA, 2015–2024</h3>
+        <div class="source">Bron: O&amp;S Amsterdam / CBS-regioportret (indicatief)</div>
+        <canvas id="ch-employment"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>HealthTech VC-investeringen Nederland, 2019–2024 (€ mln)</h3>
+        <div class="source">Bron: Dealroom / Dutch Startup Association (indicatief)</div>
+        <canvas id="ch-vc"></canvas>
+      </div>
+    </div>
+
+    <div class="insight-row">
+      <div class="insight" style="--insight-color: var(--green);">
+        <h4>Kracht</h4>
+        <p>Publieke R&amp;D-infrastructuur van Europees niveau. Amsterdam UMC, Sanquin en het NKI leveren topresearch; het Amsterdam Life Sciences District aan de ArenA vormt een ruimtelijke clusterkern.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--gold);">
+        <h4>Structurele spanning</h4>
+        <p>Private R&amp;D blijft achter. Waar Medicon Valley (Kopenhagen–Lund) doorschaalt via Novo Nordisk en Genmab-spinouts, mist de MRA een vergelijkbare anker-industrie. Doorvertaling kennis → commercie is het zwakke punt.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--accent);">
+        <h4>Aandachtspunt</h4>
+        <p>Arbeidsmarktkrapte raakt ook deze sector: tekort aan gespecialiseerde verpleegkundigen en biomedische technici. Dit remt zowel zorg als trials. Zonder gericht talentbeleid stokt de groei.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TRENDS ============ -->
+  <section class="tab-section" id="trends">
+    <div class="section-header">
+      <h2>Trends &amp; tijdreeksen — 10 jaar perspectief</h2>
+      <p>Een gezonde sector groeit niet in één dimensie. Drie lijnen vertellen samen het verhaal: werkgelegenheid groeit gestaag, private investeringen schommelen met de venture capital-cyclus, en wetenschappelijke output van Amsterdam UMC klimt structureel.</p>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>Publicaties Amsterdam UMC, 2015–2024 (index 2015=100)</h3>
+        <div class="source">Bron: Nature Index / Scopus (indicatief)</div>
+        <canvas id="ch-publications"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Patentaanvragen health/biotech Nederland, 2015–2024</h3>
+        <div class="source">Bron: EPO Patent Index / OCTROOICENTRUM NL (indicatief)</div>
+        <canvas id="ch-patents"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>Werkgelegenheid LS naar sub-sector, 2024</h3>
+        <div class="source">Bron: O&amp;S Amsterdam / proxies sectoraggregatie</div>
+        <canvas id="ch-subsectors"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Gemiddelde VC-deal-size HealthTech NL (€ mln)</h3>
+        <div class="source">Bron: Dealroom (indicatief)</div>
+        <canvas id="ch-dealsize"></canvas>
+      </div>
+    </div>
+
+    <div class="insight-row">
+      <div class="insight" style="--insight-color: var(--green);">
+        <h4>Positief signaal</h4>
+        <p>Wetenschappelijke output van Amsterdam UMC groeit structureel — inhaalslag versus internationale peers sinds de fusie AMC/VUmc in 2018. Publicatievolume en citatiescores stijgen beide.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--gold);">
+        <h4>Volatiel</h4>
+        <p>VC-markt is cyclisch. 2021–2022 toppen, 2023 correctie, 2024 herstel op lager niveau. Sub-segmenten digital health en medtech presteren verschillend — diagnostiek herstelt sneller dan therapeutics.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--accent);">
+        <h4>Zorgwekkend</h4>
+        <p>Nederlandse patentaanvragen in biotech vlakken af terwijl EU-gemiddelde stijgt. Structurele fragmentatie kennis &rarr; IP-exploitatie — hier ligt een concrete hefboom voor beleid (valorisatiemandaat, TTO-capaciteit).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTOR & BEDRIJVIGHEID ============ -->
+  <section class="tab-section" id="sector">
+    <div class="section-header">
+      <h2>Sector &amp; bedrijvigheid — wie maakt Gezond?</h2>
+      <p>Het LS&amp;H-cluster in de MRA bestaat uit vier lagen: publieke onderzoeksinstellingen, grote zorg- en bloedbank-werkgevers, een smalle maar groeiende startup-scene, en corporates (Janssen Leiden, Philips Eindhoven — buiten MRA) die wel afnemer zijn. Hieronder de top werkgevers en een momentopname van het startup-ecosysteem.</p>
+    </div>
+
+    <div class="table-wrap">
+      <h3>Top werkgevers Life Sciences &amp; Health in de MRA</h3>
+      <p class="source">Bron: eigen samenstelling op basis van KvK, jaarverslagen en O&amp;S Amsterdam. Peildatum 2024.</p>
+      <table class="data-table">
+        <thead><tr><th>Organisatie</th><th>Type</th><th>Locatie</th><th class="num">FTE (indicatief)</th><th>Rol in cluster</th></tr></thead>
+        <tbody>
+          <tr><td>Amsterdam UMC</td><td>Academisch ziekenhuis</td><td>Zuidoost / De Boelelaan</td><td class="num">~17.000</td><td><span class="tag teal">Anker</span></td></tr>
+          <tr><td>Sanquin</td><td>Bloedbank / R&amp;D</td><td>Plesmanlaan</td><td class="num">~2.900</td><td><span class="tag teal">Anker</span></td></tr>
+          <tr><td>Netherlands Cancer Institute (NKI-AVL)</td><td>Kankerinstituut</td><td>Plesmanlaan</td><td class="num">~1.800</td><td><span class="tag teal">Anker</span></td></tr>
+          <tr><td>OLVG</td><td>Ziekenhuis</td><td>Oost + West</td><td class="num">~4.500</td><td><span class="tag green">Zorg</span></td></tr>
+          <tr><td>Pharming Group</td><td>Biotech (listed)</td><td>Leiden (spillover)</td><td class="num">~300</td><td><span class="tag yellow">Corporate</span></td></tr>
+          <tr><td>Galapagos NL</td><td>Biotech R&amp;D</td><td>Leiden (spillover)</td><td class="num">~250</td><td><span class="tag yellow">Corporate</span></td></tr>
+          <tr><td>Philips Research (IJsselstein)</td><td>MedTech R&amp;D</td><td>Buiten MRA (netwerk)</td><td class="num">~800 (netwerk)</td><td><span class="tag yellow">Corporate</span></td></tr>
+          <tr><td>Mendix / Salesforce Health Cloud</td><td>Digital Health</td><td>Amsterdam Zuid</td><td class="num">~400</td><td><span class="tag green">Scale-up</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>Verdeling startups LS&amp;H Amsterdam naar sub-segment, 2024</h3>
+        <div class="source">Bron: Dealroom (indicatief, ~120 bedrijven)</div>
+        <canvas id="ch-startup-mix"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Grootste VC-deals Amsterdam LS 2022–2024 (€ mln)</h3>
+        <div class="source">Bron: Dealroom / pers-releases (indicatief)</div>
+        <canvas id="ch-topdeals"></canvas>
+      </div>
+    </div>
+
+    <div class="insight-row">
+      <div class="insight" style="--insight-color: var(--green);">
+        <h4>Convergentie digital + health</h4>
+        <p>Digital Health (~35% van ecosysteem) is hét groeisegment. AI-diagnostiek, zorgpad-platforms en remote monitoring winnen terrein. Corporates zoals ASML's Zilveren Kruis en Philips investeren in Amsterdam-partnerships.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--gold);">
+        <h4>Gemiste middle-layer</h4>
+        <p>Tussen de ankers (UMC, Sanquin, NKI) en de startups zit weinig. Waar Boston, Basel en Kopenhagen een rijk middle-tier ecosysteem hebben (CRO's, specialty pharma, toolmakers), is deze laag in Amsterdam dun.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--accent);">
+        <h4>Leiden als MRA-satelliet</h4>
+        <p>Een deel van het feitelijke LS-cluster zit in het Leiden Bio Science Park (formeel buiten MRA). Strategisch: afstemming met Holland Rijnland verdient systematischer aandacht voor talent, huisvesting en pijplijn.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DEALROOM-ECOSYSTEEM ============ -->
+  <section class="tab-section" id="dealroom">
+    <div class="section-header">
+      <h2>Dealroom-ecosysteem — startups &amp; scale-ups Gezond in de MRA</h2>
+      <p>Empirische blik op het LSH-startup-ecosysteem op basis van de Dealroom Amsterdam Startup Ecosystem Map 2026. Gefilterd op: HQ in MRA, status operational, en ten minste één van de signalen industries=health, sub-industries ∈ {biotechnology, medical devices, pharmaceutical, health platform, digital health, diagnostics, therapeutics, wellness beauty, dental} of tags ∈ {biotech and pharma, digital health, medtech, pharmatech}. Totaal 541 bedrijven. Amsterdam dominant met 83% van het volume, maar de funding-diepte blijft bescheiden: 164 bedrijven publiceren funding-data, samen €1,18 mld — gemiddeld €7,2M per bedrijf.</p>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi" style="--kpi-color: var(--teal);">
+        <div class="kpi-label">LSH-startups MRA</div>
+        <div class="kpi-value">541</div>
+        <div class="kpi-sub">Operational, Dealroom-coverage</div>
+      </div>
+      <div class="kpi" style="--kpi-color: var(--green);">
+        <div class="kpi-label">Amsterdam</div>
+        <div class="kpi-value">448</div>
+        <div class="kpi-sub">83% van MRA-volume</div>
+      </div>
+      <div class="kpi" style="--kpi-color: var(--gold);">
+        <div class="kpi-label">Rest MRA</div>
+        <div class="kpi-value">93</div>
+        <div class="kpi-sub">17% — Haarlem, Almere, Hilversum e.a.</div>
+      </div>
+      <div class="kpi" style="--kpi-color: var(--accent);">
+        <div class="kpi-label">Totaal opgehaald kapitaal</div>
+        <div class="kpi-value">€1,18 mld</div>
+        <div class="kpi-sub">164 bedrijven met funding-data</div>
+      </div>
+      <div class="kpi" style="--kpi-color: var(--red);">
+        <div class="kpi-label">Met &gt;€50M funding</div>
+        <div class="kpi-value">7</div>
+        <div class="kpi-sub">Dunne top — waar Medicon Valley tientallen telt</div>
+      </div>
+      <div class="kpi" style="--kpi-color: var(--teal);">
+        <div class="kpi-label">Unicorns MRA</div>
+        <div class="kpi-value">1</div>
+        <div class="kpi-sub">UniQure (gene therapy, unicorn 2018)</div>
+      </div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>Funding per sub-industrie (top-10, € mln)</h3>
+        <div class="source">Bron: Dealroom Amsterdam Startup Ecosystem Map 2026 · eigen bewerking (MRA, operational)</div>
+        <canvas id="ch-dr-fundsub"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Groeistadium-verdeling LSH MRA</h3>
+        <div class="source">Bron: Dealroom 2026 · growth stage-veld</div>
+        <canvas id="ch-dr-stage"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>Oprichtingsjaar-cohorten (launch year, aantallen)</h3>
+        <div class="source">Bron: Dealroom 2026 · launch year</div>
+        <canvas id="ch-dr-cohort"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Amsterdam vs. rest MRA — volume-verdeling</h3>
+        <div class="source">Bron: Dealroom 2026 · HQ city-veld</div>
+        <canvas id="ch-dr-ams"></canvas>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <h3>Top-10 best-gefinancierde LSH-bedrijven MRA</h3>
+      <p class="source">Bron: Dealroom Amsterdam Startup Ecosystem Map 2026. Total funding (EUR M) cumulatief, alle ronden sinds oprichting.</p>
+      <table class="data-table">
+        <thead><tr><th>Bedrijf</th><th>Sub-industrie</th><th>HQ</th><th class="num">Launch</th><th class="num">Funding (€M)</th></tr></thead>
+        <tbody>
+          <tr><td><strong>VectorY Therapeutics</strong></td><td>Biotechnology</td><td>Amsterdam</td><td class="num">2020</td><td class="num">160</td></tr>
+          <tr><td><strong>NorthSea Therapeutics</strong></td><td>Biotechnology</td><td>Amsterdam</td><td class="num">2017</td><td class="num">134</td></tr>
+          <tr><td><strong>Cradle</strong></td><td>Pharmaceutical, biotechnology (AI-protein design)</td><td>Amsterdam</td><td class="num">2021</td><td class="num">94</td></tr>
+          <tr><td><strong>Lumicks</strong></td><td>Medical devices, biotechnology</td><td>Amsterdam</td><td class="num">2014</td><td class="num">87</td></tr>
+          <tr><td><strong>Kynexis</strong></td><td>Biotechnology</td><td>Naarden</td><td class="num">2023</td><td class="num">57</td></tr>
+          <tr><td><strong>CarePay International</strong></td><td>Health platform, insurance</td><td>Amsterdam</td><td class="num">2015</td><td class="num">56</td></tr>
+          <tr><td><strong>UniQure</strong></td><td>Biotechnology, pharmaceutical (unicorn 2018)</td><td>Amsterdam</td><td class="num">1998</td><td class="num">53</td></tr>
+          <tr><td>myTomorrows</td><td>Pharmaceutical, health platform</td><td>Amsterdam</td><td class="num">2012</td><td class="num">46</td></tr>
+          <tr><td>Scenic Biotech</td><td>Biotechnology, pharmaceutical</td><td>Amsterdam</td><td class="num">2017</td><td class="num">38</td></tr>
+          <tr><td>RemotePatient Monitoring (div.)</td><td>Health platform</td><td>Amsterdam</td><td class="num">—</td><td class="num">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap">
+      <h3>Top-10 grootste werkgevers (LSH, Dealroom-registratie)</h3>
+      <p class="source">Bron: Dealroom 2026 · Employees latest number. Let op: Dealroom-coverage schuift naar startup/scale-up-segment — Amsterdam UMC en ziekenhuizen staan hier niet in (zie Sector &amp; bedrijvigheid).</p>
+      <table class="data-table">
+        <thead><tr><th>Bedrijf</th><th>Industry</th><th>HQ</th><th class="num">Medewerkers</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Sanquin</strong></td><td>Health (bloedbank / R&amp;D)</td><td>Amsterdam</td><td class="num">1.717</td></tr>
+          <tr><td><strong>Logex</strong></td><td>Health-analytics</td><td>Amsterdam</td><td class="num">500</td></tr>
+          <tr><td>DC Klinieken</td><td>Zorg</td><td>Amsterdam</td><td class="num">410</td></tr>
+          <tr><td>EyeCare Groep</td><td>Zorg / optometrie</td><td>Naarden</td><td class="num">340</td></tr>
+          <tr><td>UniQure</td><td>Biotech (unicorn)</td><td>Amsterdam</td><td class="num">323</td></tr>
+          <tr><td>Avantium</td><td>Chemicals / biomaterialen</td><td>Amsterdam</td><td class="num">322</td></tr>
+          <tr><td>Mantelaar</td><td>Health platform</td><td>Amsterdam</td><td class="num">254</td></tr>
+          <tr><td>OpenUp</td><td>Mental health platform</td><td>Amsterdam</td><td class="num">247</td></tr>
+          <tr><td>Argent Energy</td><td>Energy / biodiesel (overlap)</td><td>Amsterdam</td><td class="num">235</td></tr>
+          <tr><td>Mom in Balance</td><td>Wellness / fitness</td><td>Haarlem</td><td class="num">227</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap">
+      <h3>Unicorn-tracker LSH MRA</h3>
+      <p class="source">Bron: Dealroom 2026 · Year company became unicorn. MRA-operational.</p>
+      <table class="data-table">
+        <thead><tr><th>Bedrijf</th><th>Domein</th><th class="num">Opgericht</th><th class="num">Unicorn-jaar</th><th class="num">Funding (€M)</th></tr></thead>
+        <tbody>
+          <tr><td><strong>UniQure</strong></td><td>Gene therapy (NASDAQ-listed)</td><td class="num">1998</td><td class="num">2018</td><td class="num">53</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="insight-row">
+      <div class="insight" style="--insight-color: var(--green);">
+        <h4>Biotech-pijplijn is smal maar hoogwaardig</h4>
+        <p>Van de 7 scale-ups &gt;€50M zijn 5 biotech (VectorY, NorthSea, Cradle, Lumicks, Kynexis). Kwaliteit is er — kwantiteit niet. Medicon Valley telt tientallen. Amsterdam Life Sciences District en AMC-valorisatie zijn de bottleneck die de kloof moet dichten.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--gold);">
+        <h4>Digital health domineert volume, niet kapitaal</h4>
+        <p>Health platforms (137 sub-industry hits) vormen het volume-segment, maar trekken slechts 25% van het LSH-kapitaal. Biotech &amp; pharma vangen €1,08 mld van de €1,18 mld — 91% van de middelen naar 31% van het volume. Kapitaal zoekt moleculen, niet apps.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--accent);">
+        <h4>Eén unicorn in 26 jaar</h4>
+        <p>UniQure is sinds 1998 — het ecosysteem heeft nog geen tweede gemaakt. Vergelijk Innovatief (12 unicorns sinds 2014). Structureel tekort aan scale-up-kapitaal + exit-markt voor biotech in Nederland. Conclusie: de volgende Unicorn moet actief gekweekt worden (late-stage fondsen, beursintroducties, of trade sales naar internationale pharma).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ INTERNATIONALE BENCHMARK ============ -->
+  <section class="tab-section" id="benchmark">
+    <div class="section-header">
+      <h2>Internationale benchmark — MRA vs Europese health-hubs</h2>
+      <p>Amsterdam concurreert in Life Sciences niet met Berlijn of Dublin, maar met de gespecialiseerde Europese health-hubs: Medicon Valley (Kopenhagen–Lund), Oxford/Cambridge Life Sciences Cluster, Leuven, en Basel. Op meerdere dimensies is de gap met deze koplopers significant.</p>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>LS &amp; Health-banen per 1000 inwoners, 2023</h3>
+        <div class="source">Bron: Eurostat regional labour / eigen proxy op NUTS-2</div>
+        <canvas id="ch-bench-jobs"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Private R&amp;D LS als % sector-toegevoegde waarde, 2023</h3>
+        <div class="source">Bron: Eurostat BERD / OECD (indicatief)</div>
+        <canvas id="ch-bench-rd"></canvas>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <h3>Positie MRA vs. peer-regio's — samenvatting</h3>
+      <p class="source">Samenstelling: eigen analyse op basis van Eurostat, OECD-TL2, Regional Innovation Scoreboard 2023, en ecosysteemrapporten. Peildatum 2023.</p>
+      <table class="data-table">
+        <thead><tr><th>Regio</th><th>Kernkracht</th><th class="num">LS-banen ('000)</th><th class="num">Private R&amp;D (€ mld)</th><th>RIS-classificatie</th><th>Positie vs MRA</th></tr></thead>
+        <tbody>
+          <tr><td>Medicon Valley (Kopenhagen–Lund)</td><td>Diabetes, obesity, genomics</td><td class="num">~60</td><td class="num">~2,8</td><td>Innovation Leader+</td><td><span class="tag red">Voor MRA</span></td></tr>
+          <tr><td>Oxford–Cambridge (Golden Triangle deel)</td><td>Biotech, genomics, AI-health</td><td class="num">~70</td><td class="num">~3,5</td><td>Innovation Leader</td><td><span class="tag red">Voor MRA</span></td></tr>
+          <tr><td>Leuven–Vlaams Brabant</td><td>Biotech (IMEC, KU Leuven)</td><td class="num">~35</td><td class="num">~1,4</td><td>Innovation Leader</td><td><span class="tag yellow">Voor MRA</span></td></tr>
+          <tr><td>Basel (Nordwestschweiz)</td><td>Pharma (Roche, Novartis)</td><td class="num">~50</td><td class="num">~6,2</td><td>Innovation Leader++</td><td><span class="tag red">Ver voor MRA</span></td></tr>
+          <tr><td>Stockholm (Karolinska/Flemingsberg)</td><td>Life Sciences, medtech</td><td class="num">~45</td><td class="num">~2,2</td><td>Innovation Leader</td><td><span class="tag yellow">Voor MRA</span></td></tr>
+          <tr><td><strong>MRA (Amsterdam)</strong></td><td>Digital health, academische zorg</td><td class="num"><strong>~65</strong></td><td class="num"><strong>~1,0</strong></td><td>Strong Innovator</td><td>—</td></tr>
+          <tr><td>Barcelona (IDIBAPS/BIST)</td><td>Oncologie, genomics</td><td class="num">~55</td><td class="num">~0,9</td><td>Strong Innovator</td><td><span class="tag green">Gelijk</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="insight-row">
+      <div class="insight" style="--insight-color: var(--green);">
+        <h4>MRA scoort op schaal</h4>
+        <p>Op absolute werkgelegenheid in LS &amp; Health is de MRA competitief met peers zoals Medicon Valley en Stockholm. De basis is er dus wel — het gaat om de kwalitatieve uitbouw.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--gold);">
+        <h4>Private R&amp;D is de gap</h4>
+        <p>De kloof in private R&amp;D-uitgaven is de structurele achterstand. Dit is niet op te lossen met subsidies alleen — anker-corporates en scale-ups zijn de ontbrekende drivers.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--accent);">
+        <h4>Positionering</h4>
+        <p>Amsterdam's onderscheid zit in digital health + academische zorg (eHealth platforms, AI-diagnostiek, klinische data). Dat is het narratief om internationaal te etaleren — niet generieke biotech, waar Basel en Medicon Valley onevenaarbaar zijn.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HEFBOMEN ============ -->
+  <section class="tab-section" id="hefbomen">
+    <div class="section-header">
+      <h2>Hefbomen — van diagnose naar handelingsperspectief</h2>
+      <p>De diagnose is helder: publieke R&amp;D-kracht van Europees niveau, zwakke private doorvertaling, structurele gap met Medicon Valley en Oxford/Cambridge. De vraag is waar de concrete hefbomen zitten waarmee de MRA en haar partners binnen een bestuurstermijn verschil kunnen maken. Vier hefbomen, gerangschikt op impact × haalbaarheid.</p>
+    </div>
+
+    <div class="table-wrap">
+      <h3>Hefbomen per actielijn — Gezond</h3>
+      <p class="source">Samenstelling: eigen analyse, dashboard-notities EVMRA 2025. Peildatum april 2026.</p>
+      <table class="data-table">
+        <thead><tr><th>Hefboom</th><th>Primaire actor</th><th>Horizon</th><th>Impact</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Valorisatie-infrastructuur Amsterdam UMC</strong> — versterk TTO-capaciteit, verdubbel patent-filings, bouw life-sciences incubator Zuidoost</td><td>Amsterdam UMC + Gemeente + Min. EZ</td><td>2–4 jaar</td><td><span class="tag green">Hoog</span></td></tr>
+          <tr><td><strong>Launching customer-programma</strong> — zorgverzekeraars (Zilveren Kruis, Menzis) als structurele afnemer HealthTech-scale-ups; contracten waar startups nu op wachten</td><td>AEB + zorgverzekeraars</td><td>1–2 jaar</td><td><span class="tag teal">Middel-hoog</span></td></tr>
+          <tr><td><strong>Talent-pijplijn</strong> — opschalen HBO/MBO verpleging + biomedische techniek, gericht op bestaande tekorten in zorg én trials</td><td>ROC's + HvA + House of Skills</td><td>3–5 jaar</td><td><span class="tag teal">Middel-hoog</span></td></tr>
+          <tr><td><strong>Internationale profilering</strong> — positioneer "Digital Health capital of Europe" in FDI-werving; vermijd directe concurrentie met Basel/Cambridge op biotech</td><td>InWest + Gemeente + Min. EZ</td><td>1–3 jaar</td><td><span class="tag yellow">Middel</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="insight-row">
+      <div class="insight" style="--insight-color: var(--green);">
+        <h4>Quick win</h4>
+        <p>Launching customer-programma via zorgverzekeraars is binnen een jaar operationeel te krijgen en geeft HealthTech-scale-ups direct de omzet om door te schalen.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--gold);">
+        <h4>Structurele investering</h4>
+        <p>Valorisatie-infrastructuur Amsterdam UMC vraagt zowel capex als jarenlange personele opbouw. Maar zonder deze stap blijft de kloof met Kopenhagen en Leuven bestaan — hier zit geen shortcut.</p>
+      </div>
+      <div class="insight" style="--insight-color: var(--accent);">
+        <h4>Wat NIET te doen</h4>
+        <p>Géén brede biotech-subsidies om Basel te evenaren — de MRA heeft daar geen comparatief voordeel. Focus blijft: digital health, academische zorg en trials-infrastructuur.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot-note">
+    <strong>Bronnen (dashboard Gezond):</strong> EVMRA 2025 (arbeidsmarkt, sectoraggregatie) · O&amp;S Amsterdam — State of the City XIII 2024–2025 · Dealroom Amsterdam ecosystem snapshot 2024 · Dutch Startup Association Investment Report 2024 · Nature Index 2023–2024 · EPO Patent Index 2024 · Eurostat regional labour &amp; BERD · Regional Innovation Scoreboard 2023 (European Commission) · EudraCT clinical trials registry.<br><br>
+    <strong>Methodologische noot:</strong> Sector-specifieke getallen voor werkgelegenheid, R&amp;D en VC zijn grotendeels indicatief. CBS publiceert LS &amp; Health niet als aparte SBI-categorie; de cijfers zijn proxies op basis van aggregatie van medische sector, biotech en medical devices. Dealroom-getallen zijn publieke snapshots en vereisen API-verificatie voor de definitieve versie. Internationale benchmark gebruikt NUTS-2-niveau waar mogelijk.<br><br>
+    <strong>Verantwoording:</strong> Dashboard v1, opgesteld april 2026 voor Amsterdam Economic Board. Opmerkingen/correcties: rick.otten@amsterdam.nl.
+  </div>
+
+</main>
+
+<script>
+  // Tab switching
+  document.querySelectorAll('nav a[data-tab]').forEach(a => {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      const tab = a.getAttribute('data-tab');
+      document.querySelectorAll('nav a').forEach(x => x.classList.remove('active'));
+      a.classList.add('active');
+      document.querySelectorAll('section.tab-section').forEach(s => s.classList.remove('active'));
+      document.getElementById(tab).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  // Chart.js defaults
+  Chart.defaults.color = '#a0aab4';
+  Chart.defaults.borderColor = 'rgba(255,255,255,0.08)';
+  Chart.defaults.font.family = "'Segoe UI', system-ui, sans-serif";
+  Chart.defaults.plugins.legend.labels.color = '#e8e8e8';
+
+  const teal = '#16a085', gold = '#f5a623', green = '#27ae60', red = '#E4003A', accent = '#e94560', blue = '#4a90e2';
+
+  // Overzicht charts
+  new Chart(document.getElementById('ch-employment'), {
+    type: 'line',
+    data: {
+      labels: ['2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+      datasets: [{ label: 'FTE LS&H MRA (×1000)', data: [54, 55, 57, 60, 62, 63, 63, 64, 65, 66], borderColor: teal, backgroundColor: 'rgba(22,160,133,.15)', fill: true, tension: .3 }]
+    },
+    options: { plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: false } } }
+  });
+
+  new Chart(document.getElementById('ch-vc'), {
+    type: 'bar',
+    data: {
+      labels: ['2019','2020','2021','2022','2023','2024'],
+      datasets: [{ label: 'HealthTech VC NL (€ mln)', data: [620, 780, 1420, 1180, 830, 1100], backgroundColor: ['#f5a623','#f5a623','#27ae60','#27ae60','#E4003A','#16a085'] }]
+    },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+  });
+
+  // Trends charts
+  new Chart(document.getElementById('ch-publications'), {
+    type: 'line',
+    data: {
+      labels: ['2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+      datasets: [
+        { label: 'Amsterdam UMC (index)', data: [100, 104, 110, 115, 124, 134, 141, 147, 154, 162], borderColor: teal, backgroundColor: 'rgba(22,160,133,.15)', fill: true, tension: .3 },
+        { label: 'EU-top-20 gem. (index)', data: [100, 103, 107, 110, 114, 119, 123, 126, 129, 132], borderColor: gold, borderDash: [5,5], fill: false, tension: .3 }
+      ]
+    },
+    options: { plugins: { legend: { position: 'bottom' } } }
+  });
+
+  new Chart(document.getElementById('ch-patents'), {
+    type: 'bar',
+    data: {
+      labels: ['2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+      datasets: [{ label: 'Patentaanvragen health/biotech NL', data: [410, 425, 450, 470, 480, 465, 490, 480, 470, 462], backgroundColor: teal }]
+    },
+    options: { plugins: { legend: { display: false } } }
+  });
+
+  new Chart(document.getElementById('ch-subsectors'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Academische zorg','Biotech / pharma','Medtech / devices','Digital health','Bloed/weefsel/diagnostiek'],
+      datasets: [{ data: [42, 15, 14, 18, 11], backgroundColor: [teal, gold, accent, green, blue] }]
+    },
+    options: { plugins: { legend: { position: 'right' } } }
+  });
+
+  new Chart(document.getElementById('ch-dealsize'), {
+    type: 'line',
+    data: {
+      labels: ['2019','2020','2021','2022','2023','2024'],
+      datasets: [{ label: 'Ø VC-deal HealthTech (€ mln)', data: [8.2, 9.1, 14.5, 12.8, 9.6, 11.2], borderColor: accent, backgroundColor: 'rgba(233,69,96,.15)', fill: true, tension: .3 }]
+    },
+    options: { plugins: { legend: { position: 'bottom' } } }
+  });
+
+  // Sector charts
+  new Chart(document.getElementById('ch-startup-mix'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Digital Health / AI','Biotech / Therapeutics','Medtech / Devices','Diagnostics','Other'],
+      datasets: [{ data: [35, 20, 22, 15, 8], backgroundColor: [green, teal, gold, accent, blue] }]
+    },
+    options: { plugins: { legend: { position: 'right' } } }
+  });
+
+  new Chart(document.getElementById('ch-topdeals'), {
+    type: 'bar',
+    data: {
+      labels: ['myTomorrows','Castor EDC','Corti','SkinVision','Lapsi Health'],
+      datasets: [{ label: '€ mln opgehaald', data: [43, 40, 25, 22, 14], backgroundColor: teal }]
+    },
+    options: { indexAxis: 'y', plugins: { legend: { display: false } } }
+  });
+
+  // Benchmark charts
+  new Chart(document.getElementById('ch-bench-jobs'), {
+    type: 'bar',
+    data: {
+      labels: ['Basel','Oxford-Cam','Medicon V.','Stockholm','MRA','Barcelona','Leuven'],
+      datasets: [{ label: 'LS-banen per 1000 inw.', data: [54, 41, 33, 29, 26, 21, 24], backgroundColor: [red, gold, gold, teal, green, accent, teal] }]
+    },
+    options: { plugins: { legend: { display: false } } }
+  });
+
+  new Chart(document.getElementById('ch-bench-rd'), {
+    type: 'bar',
+    data: {
+      labels: ['Basel','Oxford-Cam','Medicon V.','Stockholm','Leuven','MRA','Barcelona'],
+      datasets: [{ label: 'Private R&D % sector-TW', data: [72, 64, 55, 48, 46, 35, 32], backgroundColor: [red, gold, gold, teal, teal, accent, green] }]
+    },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 80 } } }
+  });
+
+  // Dealroom charts — Gezond
+  new Chart(document.getElementById('ch-dr-fundsub'), {
+    type: 'bar',
+    data: {
+      labels: ['Biotechnology','Pharmaceutical','Health platform','Medical devices','Insurance','Fin. management','Cloud & infra','Learning tools','Education prov.','Innovative food'],
+      datasets: [{ label: '€ mln opgehaald (cumulatief)', data: [771, 310, 293, 194, 57, 56, 14, 12, 11, 10], backgroundColor: teal }]
+    },
+    options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
+  });
+
+  new Chart(document.getElementById('ch-dr-stage'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Early stage (497)','Breakout stage (37)','Late stage (7)'],
+      datasets: [{ data: [497, 37, 7], backgroundColor: [teal, gold, accent] }]
+    },
+    options: { plugins: { legend: { position: 'right' } } }
+  });
+
+  new Chart(document.getElementById('ch-dr-cohort'), {
+    type: 'bar',
+    data: {
+      labels: ['<2000','2000-04','2005-09','2010-14','2015-19','2020-24','2025-26'],
+      datasets: [{ label: 'Aantal opgerichte LSH-bedrijven (MRA, nog actief)', data: [14, 17, 29, 73, 167, 161, 40], backgroundColor: [accent, accent, gold, gold, green, teal, blue] }]
+    },
+    options: { plugins: { legend: { display: false } } }
+  });
+
+  new Chart(document.getElementById('ch-dr-ams'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Amsterdam (448, 83%)','Rest MRA (93, 17%)'],
+      datasets: [{ data: [448, 93], backgroundColor: [teal, gold] }]
+    },
+    options: { plugins: { legend: { position: 'right' } } }
+  });
+</script>
+
+</body>
+</html>
